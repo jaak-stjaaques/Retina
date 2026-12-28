@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RETINA: the eye</title>
+<meta name="description" content="Your phone's camera as the eye of RETINA, a firmware for the M-VAVE FM-1.">
+<meta name="theme-color" content="#11151d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311151d'/%3E%3Cpath d='M6 32Q32 6 58 32Q32 58 6 32Z' fill='none' stroke='%23ece6d6' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffae70'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2311151d'/%3E%3C/svg%3E">
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<style>
+@font-face{font-family:Plex;src:url(IBMPlexMono-Medium.ttf);font-display:swap}
+:root{--bg:#11151d;--ink:#ece6d6;--off:#8a90a0;--rule:#2b3142;--eye:#ffbe82;--red:#ff5c48}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:500 16px/1.5 Plex,"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:760px;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+header svg{width:46px;height:28px;flex:none}
+h1{font-size:20px;letter-spacing:.32em;margin:0;font-weight:500;color:var(--eye);transition:color .4s}
+#link{margin-left:auto;font-size:13px;color:var(--off);display:flex;align-items:center;gap:7px}
+#link i{width:9px;height:9px;border-radius:50%;background:var(--rule)}
+#link.on{color:var(--ink)}#link.on i{background:var(--eye)}
+#view{display:block;width:100%;aspect-ratio:2;border-radius:10px;background:#090c12}
+#say{min-height:3em;margin:12px 0;color:var(--ink)}
+#say.bad{color:var(--red)}
+#go{display:block;width:100%;padding:16px;font:inherit;font-size:18px;border:0;border-radius:10px;background:var(--eye);color:var(--bg);cursor:pointer}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-top:4px}
+#tools button{font:inherit;padding:14px 4px;border-radius:10px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer}
+#tools button[aria-pressed=true]{background:var(--eye);border-color:var(--eye);color:var(--bg)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--eye);outline-offset:2px}
+[hidden]{display:none!important}
+section{border-top:1px solid var(--rule);margin-top:26px;padding-top:14px}
+h2{font-size:16px;font-weight:500;margin:0 0 6px;color:var(--eye)}
+p,ol,dl{margin:0 0 12px}ol{padding-left:1.4em}li{margin-bottom:4px}
+dt{color:var(--ink)}dd{margin:0 0 8px;color:var(--off)}
+.off{color:var(--off)}a{color:var(--eye)}
+@media (orientation:landscape) and (max-height:480px){body{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0 16px;padding-top:8px}
+ header,section{grid-column:1/-1}header{margin-bottom:6px}#view{grid-row:2/5;max-height:78vh;width:auto;max-width:100%}#say{margin:0;font-size:14px}#tools{grid-template-columns:1fr 1fr}#tools button{padding:9px 2px}}
+@media (prefers-reduced-motion:reduce){h1{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 92 56" aria-hidden="true"><path d="M3 28Q46-22 89 28Q46 78 3 28Z" fill="none" stroke="#ece6d6" stroke-width="3"/><g id="iris" stroke-width="2.4"></g></svg>
+<h1>RETINA</h1>
+<div id="link" role="status"><i></i><span>no FM-1 yet</span></div>
+</header>
+<canvas id="view" width="640" height="320" role="img" aria-label="What the camera sees"></canvas>
+<p id="say">Plug your FM-1 into this phone with a USB-C cable, then start.</p>
+<button id="go">Start</button>
+<div id="tools" hidden>
+<button id="snap" aria-pressed="false">Snap</button>
+<button id="ink" aria-pressed="false">Ink</button>
+<button id="light" aria-pressed="false" hidden>Light</button>
+<button id="flip">Flip</button>
+<button id="photo">Photo</button>
+</div>
+<input id="file" type="file" accept="image/*" hidden>
+<section>
+<h2>How it works</h2>
+<ol>
+<li>Your FM-1 runs the RETINA firmware. Plug it into the phone with a USB-C cable.</li>
+<li>Press Start and allow the camera and MIDI.</li>
+<li>On the FM-1, press <b>SEL</b> to open the eye of the page you are on: the sound's on HOME, the sequence's on SEQ. Press it again to shut it: it keeps what it saw, and you can unplug the phone.</li>
+</ol>
+<dl>
+<dt>Snap</dt><dd>Holds the picture still. Press again to go on.</dd>
+<dt>Ink</dt><dd>Turns a drawing into clean black on white. For DRAWN, and for drawn sequences.</dd>
+<dt>Photo</dt><dd>Uses a picture you already have.</dd>
+</dl>
+<p>Hold the phone sideways: it sees more.</p>
+</section>
+<section>
+<h2>What you need</h2>
+<p>An Android phone with Chrome, or a computer with a camera and Chrome or Edge. iPhones and iPads cannot do it: no browser there can talk to a USB instrument.</p>
+<p class="off">The pictures go from this phone to your FM-1 over the cable and nowhere else.</p>
+<p><a href="https://github.com/jaak-stjaaques/Retina">The firmware and its manual</a></p>
+</section>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),W=160,H=80,CW=40,CH=20,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+/* ---- the little iris in the title */
+{let s='';for(let i=0;i<40;i++){const a=i/40*Math.PI*2,l=6+5*Math.abs(Math.sin(a*2.5+.5)),c=Math.sin(a-.7)>0?'#ffae70':'#5cb0b8';s+=`<path stroke="${c}" d="M${46+Math.cos(a)*7} ${28+Math.sin(a)*7}L${46+Math.cos(a)*(7+l)} ${28+Math.sin(a)*(7+l)}"/>`}$('iris').innerHTML=s}
+/* ---- what the FM-1 gets: 160 x 80 of brightness, 40 x 20 pairs of Cb Cr, seven bits each */
+const video=document.createElement('video');video.playsInline=true;video.muted=true;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})};
+const big=mk(640,320),mid=mk(320,160),small=mk(W,H),shown=mk(W,H);
+const Y=new Uint8Array(W*H),C=new Uint8Array(CW*CH*2),soft=new Float32Array(W*H*3);
+let stream=null,facing='environment',still=null,snapped=false,inked=false,fresh=true,changed=0,state=null;
+function frame(src,w,h){                            /* the middle of a picture, twice as wide as high */
+  const s=Math.min(w,h*2);big.drawImage(src,(w-s)/2,(h-s/2)/2,s,s/2,0,0,640,320)}
+function look(){
+  if(!snapped){if(still)frame(still,still.width,still.height);else if(stream&&video.readyState>1)frame(video,video.videoWidth,video.videoHeight);else return false}
+  mid.drawImage(big.canvas,0,0,320,160);small.drawImage(mid.canvas,0,0,W,H);
+  const d=small.getImageData(0,0,W,H).data;
+  for(let i=0,j=0;i<W*H*3;i+=3,j+=4)for(let k=0;k<3;k++){const v=d[j+k],o=soft[i+k],e=v-o;soft[i+k]=fresh||e>14||e<-14?v:o+e*.35} /* the camera's grain, not its movement, is smoothed */
+  fresh=false;
+  const lum=new Float32Array(W*H);for(let i=0;i<W*H;i++)lum[i]=.299*soft[i*3]+.587*soft[i*3+1]+.114*soft[i*3+2];
+  if(inked)ink(lum);
+  let diff=0;
+  for(let i=0;i<W*H;i++){const v=clamp(Math.round(lum[i]/2),0,127);if(Math.abs(v-Y[i])>1)diff++;Y[i]=v}
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){let r=0,g=0,b=0;
+    for(let q=0;q<4;q++)for(let p=0;p<4;p++){const i=((y*4+q)*W+x*4+p)*3;r+=soft[i];g+=soft[i+1];b+=soft[i+2]}
+    r/=16;g/=16;b/=16;const l=.299*r+.587*g+.114*b,i=(y*CW+x)*2;
+    C[i]=inked?64:clamp(Math.round(64+(b-l)*.282),0,127);C[i+1]=inked?64:clamp(Math.round(64+(r-l)*.3565),0,127)}
+  if(diff>40)changed=fields;
+  return true}
+function ink(l){                                    /* a drawing: what is darker than the paper round it goes black, the rest white */
+  const r=14,S=new Float64Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let s=0;for(let x=0;x<W;x++){s+=l[y*W+x];S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+s}}
+  const o=l.slice();
+  for(let y=0;y<H;y++){const a=Math.max(0,y-r),b=Math.min(H,y+r+1);for(let x=0;x<W;x++){const c=Math.max(0,x-r),e=Math.min(W,x+r+1),
+    m=(S[b*(W+1)+e]-S[a*(W+1)+e]-S[b*(W+1)+c]+S[a*(W+1)+c])/((b-a)*(e-c));l[y*W+x]=240*(1-clamp((m*.9-o[y*W+x])/(m*.16+4),0,1))}}}
+/* ---- the wire (firmware/src/eye_link.h) */
+let midi=null,out=null,fields=0,flight=0,sentAt=0,helloAt=0,heard=0,num=0,rate=[];
+const HEAD=[0xF0,0x7D,0x52,0x54],ORDER=[0,3,1,2];
+const tell=(o,a)=>{try{o.send([...HEAD,...a,0xF7]);return true}catch(e){return false}};
+function sendField(){
+  const f=ORDER[fields&3],kx=f&1,ky=f>>1,v=new Uint8Array(3600);let n=0;
+  for(let y=ky;y<H;y+=2)for(let x=kx;x<W;x+=2)v[n++]=Y[y*W+x];
+  for(let y=ky;y<CH;y+=2)for(let x=kx;x<CW;x+=2){const i=(y*CW+x)*2;v[n++]=C[i];v[n++]=C[i+1]}
+  try{
+    for(let p=0;p<30;p+=6){const m=new Uint8Array(6*127);let w=0;
+      for(let k=p;k<p+6;k++){m.set(HEAD,w);m[w+4]=2;m[w+5]=k;m.set(v.subarray(k*120,k*120+120),w+6);m[w+126]=0xF7;w+=127}
+      out.send(m)}
+    tell(out,[3,f,num]);num=(num+1)%127;fields++;flight++;sentAt=performance.now()
+  }catch(e){lost()}
+}
+function hear(e,input){
+  const d=e.data;if(d.length<16||d[0]!==0xF0||d[1]!==0x7D||d[2]!==0x52||d[3]!==0x54||d[4]!==0x53)return;
+  heard=performance.now();
+  if(!out){const name=input.name,o=[...midi.outputs.values()];out=o.find(q=>q.name===name&&(q.manufacturer||'')===(input.manufacturer||''))||o.find(q=>q.name===name)||(o.length===1?o[0]:tried);flight=0;fields=0;changed=0;linked()}
+  if(d[5]!==127){flight=Math.max(0,flight-1);rate.push(heard);while(rate[0]<heard-1000)rate.shift()}
+  state={eyes:d[6],page:d[7],mode:d[8],scan:d[9]/127,angle:(d[10]-64)*Math.PI*2/256,zoom:d[11]/127,steps:d[12],step:d[13],cells:null};
+  if(state.page===1&&d.length>=16+state.steps*2){state.cells=[];for(let s=0;s<state.steps;s++)state.cells.push(d[15+s*2]|d[16+s*2]<<7)}
+}
+let tried=null;
+function probe(){                                   /* say hello to every instrument: the one that answers is the FM-1 */
+  if(!midi)return;for(const i of midi.inputs.values())i.onmidimessage=e=>hear(e,i);
+  const o=[...midi.outputs.values()];if(o.length){tried=o[(helloN++)%o.length];tell(tried,[1])}}
+let helloN=0;
+function linked(){$('link').className='on';$('link').lastChild.textContent='FM-1';words()}
+function lost(){out=null;state=null;flight=0;$('link').className='';$('link').lastChild.textContent='no FM-1 yet';words()}
+/* ---- what to say */
+let trouble='';
+function words(){
+  const s=$('say');s.className=trouble?'bad':'';
+  s.textContent=trouble||(!running?'Plug your FM-1 into this phone with a USB-C cable, then start.'
+    :!out?'Looking for the FM-1. Plug it in with a USB-C cable, with RETINA on it. If the phone asks what to use USB for, choose MIDI.'
+    :state&&!state.eyes?'Both eyes are shut. Press SEL on the FM-1 to open the one of the page you are on.'
+    :state&&state.eyes===1?'The sound eye is open. The sequence has its own: press SEQ, then SEL.'
+    :state&&state.eyes===2?'The sequence eye is open. The sound has its own: press HOME, then SEL.'
+    :'Both eyes are open.')}
+/* ---- the picture on the page, with the FM-1's line or notes on it */
+const V=$('view').getContext('2d');
+function draw(){
+  if(inked){const im=shown.createImageData(W,H);for(let i=0;i<W*H;i++){im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=Y[i]*2;im.data[i*4+3]=255}shown.putImageData(im,0,0);V.imageSmoothingEnabled=true;V.drawImage(shown.canvas,0,0,640,320)}
+  else V.drawImage(big.canvas,0,0);
+  if(!state)return;
+  if(state.page===1&&state.cells){const w=640/state.steps;
+    if(state.step<state.steps){V.fillStyle='#ece6d64d';V.fillRect(state.step*w,0,w,320)}
+    state.cells.forEach((b,s)=>{for(let r=0;r<8;r++)if(b>>r&1){V.lineWidth=5;V.strokeStyle='#11151d';V.strokeRect(s*w+4,(7-r)*40+4,w-8,32);V.lineWidth=3;V.strokeStyle=s===state.step?'#fff':'#ffbe82';V.strokeRect(s*w+4,(7-r)*40+4,w-8,32)}})
+  }else if(state.mode!==2){
+    const c=Math.cos(state.angle),n=Math.sin(state.angle),ext=640*Math.abs(n)+320*Math.abs(c),o=(state.scan-.5)*ext*.94,L=Math.min(320/Math.max(Math.abs(c),.01),160/Math.max(Math.abs(n),.01))*state.zoom,x=320-n*o,y=160+c*o;
+    for(const[w,k]of[[9,'#11151daa'],[4,'#ffbe82']]){V.lineWidth=w;V.lineCap='round';V.strokeStyle=k;V.beginPath();V.moveTo(x-c*L,y-n*L);V.lineTo(x+c*L,y+n*L);V.stroke()}}
+}
+/* ---- the loop */
+let running=false,lastWords='',lastLook=0;
+function tick(){
+  requestAnimationFrame(tick);if(!running)return;
+  const now=performance.now();
+  if(now-lastLook>=30){lastLook=now;if(look())draw()}
+  pump(now);
+  const w=[trouble,!!out,state&&state.eyes].join();if(w!==lastWords){lastWords=w;words()}
+}
+function pump(now){
+  if(!midi)return;
+  if(out&&now-heard>2500)lost();
+  if(!out){if(now-helloAt>700){helloAt=now;probe()}return}
+  if(flight&&now-sentAt>400)flight=0;               /* an answer went missing: go on */
+  if(fields-changed<12){if(flight<2)sendField()}    /* a still picture is sent three times over, then only a sign of life */
+  else if(now-helloAt>250){helloAt=now;tell(out,[1])}
+}
+/* ---- the buttons */
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('light').hidden=true;$('light').setAttribute('aria-pressed',false)}
+async function startCamera(){
+  stopCamera();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){trouble='This browser has no camera for web pages. Photo still works.';return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});
+    video.srcObject=stream;await video.play();still=null;fresh=true;trouble=trouble.includes('camera')?'':trouble;
+    const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};$('light').hidden=!c.torch;
+  }catch(e){stopCamera();trouble=e&&e.name==='NotAllowedError'?'The camera is not allowed. Allow it in the browser\'s settings for this page, then press Flip. Photo works without it.':'The camera would not start. Close other apps that use it, then press Flip.'}
+  words()}
+async function startMidi(){
+  if(!navigator.requestMIDIAccess){trouble=/iPad|iPhone|iPod/.test(navigator.userAgent)?'An iPhone or iPad cannot talk to the FM-1: no browser on it can use a USB instrument. Open this page in Chrome on an Android phone, or on a computer.':'This browser cannot talk to the FM-1. Open this page in Chrome.';return}
+  try{midi=await navigator.requestMIDIAccess({sysex:true});midi.onstatechange=()=>{helloAt=0}}
+  catch(e){trouble='MIDI is not allowed, so the picture cannot reach the FM-1. Allow MIDI devices in the browser\'s settings for this page, then load it again.'}
+}
+$('go').onclick=async()=>{$('go').disabled=true;await startMidi();await startCamera();$('go').hidden=true;$('tools').hidden=false;running=true;lastWords='';words();awake()};
+function snap(v){snapped=v;$('snap').setAttribute('aria-pressed',v);$('snap').textContent=v?'Held':'Snap'}
+$('snap').onclick=()=>snap(!snapped);
+$('ink').onclick=()=>{inked=!inked;$('ink').setAttribute('aria-pressed',inked);changed=fields};
+$('flip').onclick=async()=>{snap(false);if(!still)facing=stream?facing==='environment'?'user':'environment':facing;still=null;await startCamera()};
+$('light').onclick=async()=>{const on=$('light').getAttribute('aria-pressed')!=='true';try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});$('light').setAttribute('aria-pressed',on)}catch(e){$('light').hidden=true}};
+$('photo').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f);still=b;stopCamera();snap(false);fresh=true;changed=fields;if(trouble.includes('camera'))trouble=''}catch(_){trouble='That picture could not be opened. Try a JPEG or a PNG.'}words()};
+let lock=null;async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)awake()});
+addEventListener('pagehide',()=>{if(out)tell(out,[4])});
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
