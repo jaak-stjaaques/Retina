@@ -6,7 +6,7 @@
 <title>RETINA: the eye</title>
 <meta name="description" content="Your phone's camera as the eye of RETINA, a firmware for the M-VAVE FM-1.">
 <meta name="theme-color" content="#11151d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311151d'/%3E%3Cpath d='M6 32Q32 6 58 32Q32 58 6 32Z' fill='none' stroke='%23ece6d6' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffae70'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2311151d'/%3E%3C/svg%3E">
+<link rel="icon" href="eye.svg">
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <style>
 @font-face{font-family:Plex;src:url(IBMPlexMono-Medium.ttf);font-display:swap}
@@ -15,12 +15,13 @@
 html{background:var(--bg);color:var(--ink);font:500 16px/1.5 Plex,"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;-webkit-text-size-adjust:100%}
 body{margin:0 auto;max-width:760px;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-header svg{width:46px;height:28px;flex:none}
-h1{font-size:20px;letter-spacing:.32em;margin:0;font-weight:500;color:var(--eye);transition:color .4s}
+header img{flex:none}
+h1{font-size:20px;letter-spacing:.32em;margin:0;font-weight:500}
 #link{margin-left:auto;font-size:13px;color:var(--off);display:flex;align-items:center;gap:7px}
 #link i{width:9px;height:9px;border-radius:50%;background:var(--rule)}
 #link.on{color:var(--ink)}#link.on i{background:var(--eye)}
 #view{display:block;width:100%;aspect-ratio:2;border-radius:10px;background:#090c12}
+#logo{display:block;width:min(100%,400px);margin:10px auto 0;aspect-ratio:200/166}
 #say{min-height:3em;margin:12px 0;color:var(--ink)}
 #say.bad{color:var(--red)}
 #go{display:block;width:100%;padding:16px;font:inherit;font-size:18px;border:0;border-radius:10px;background:var(--eye);color:var(--bg);cursor:pointer}
@@ -35,17 +36,17 @@ p,ol,dl{margin:0 0 12px}ol{padding-left:1.4em}li{margin-bottom:4px}
 dt{color:var(--ink)}dd{margin:0 0 8px;color:var(--off)}
 .off{color:var(--off)}a{color:var(--eye)}
 @media (orientation:landscape) and (max-height:480px){body{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0 16px;padding-top:8px}
- header,section{grid-column:1/-1}header{margin-bottom:6px}#view{grid-row:2/5;max-height:78vh;width:auto;max-width:100%}#say{margin:0;font-size:14px}#tools{grid-template-columns:1fr 1fr}#tools button{padding:9px 2px}}
-@media (prefers-reduced-motion:reduce){h1{transition:none}}
+ header,section{grid-column:1/-1}header{margin-bottom:6px}#view,#logo{grid-row:2/5;max-height:78vh;width:auto;max-width:100%}#say{margin:0;font-size:14px}#tools{grid-template-columns:1fr 1fr}#tools button{padding:9px 2px}}
 </style>
 </head>
 <body>
 <header>
-<svg viewBox="0 0 92 56" aria-hidden="true"><path d="M3 28Q46-22 89 28Q46 78 3 28Z" fill="none" stroke="#ece6d6" stroke-width="3"/><g id="iris" stroke-width="2.4"></g></svg>
-<h1>RETINA</h1>
+<img id="mark" src="eye.svg" alt="" width="50" height="28" hidden>
+<h1 id="name" hidden>RETINA</h1>
 <div id="link" role="status"><i></i><span>no FM-1 yet</span></div>
 </header>
-<canvas id="view" width="640" height="320" role="img" aria-label="What the camera sees"></canvas>
+<canvas id="view" width="640" height="320" role="img" aria-label="What the camera sees" hidden></canvas>
+<img id="logo" src="logo.svg" alt="RETINA: an eye whose iris is a sound">
 <p id="say">Plug your FM-1 into this phone with a USB-C cable, then start.</p>
 <button id="go">Start</button>
 <div id="tools" hidden>
@@ -79,8 +80,6 @@ dt{color:var(--ink)}dd{margin:0 0 8px;color:var(--off)}
 <script>
 'use strict';
 const $=i=>document.getElementById(i),W=160,H=80,CW=40,CH=20,clamp=(v,a,b)=>v<a?a:v>b?b:v;
-/* ---- the little iris in the title */
-{let s='';for(let i=0;i<40;i++){const a=i/40*Math.PI*2,l=6+5*Math.abs(Math.sin(a*2.5+.5)),c=Math.sin(a-.7)>0?'#ffae70':'#5cb0b8';s+=`<path stroke="${c}" d="M${46+Math.cos(a)*7} ${28+Math.sin(a)*7}L${46+Math.cos(a)*(7+l)} ${28+Math.sin(a)*(7+l)}"/>`}$('iris').innerHTML=s}
 /* ---- what the FM-1 gets: 160 x 80 of brightness, 40 x 20 pairs of Cb Cr, seven bits each */
 const video=document.createElement('video');video.playsInline=true;video.muted=true;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})};
@@ -197,7 +196,7 @@ async function startMidi(){
   try{midi=await navigator.requestMIDIAccess({sysex:true});midi.onstatechange=()=>{helloAt=0}}
   catch(e){trouble='MIDI is not allowed, so the picture cannot reach the FM-1. Allow MIDI devices in the browser\'s settings for this page, then load it again.'}
 }
-$('go').onclick=async()=>{$('go').disabled=true;await startMidi();await startCamera();$('go').hidden=true;$('tools').hidden=false;running=true;lastWords='';words();awake()};
+$('go').onclick=async()=>{$('go').disabled=true;await startMidi();await startCamera();$('go').hidden=$('logo').hidden=true;$('mark').hidden=$('name').hidden=false;$('view').hidden=false;$('tools').hidden=false;running=true;lastWords='';words();awake()};
 function snap(v){snapped=v;$('snap').setAttribute('aria-pressed',v);$('snap').textContent=v?'Held':'Snap'}
 $('snap').onclick=()=>snap(!snapped);
 $('ink').onclick=()=>{inked=!inked;$('ink').setAttribute('aria-pressed',inked);changed=fields};

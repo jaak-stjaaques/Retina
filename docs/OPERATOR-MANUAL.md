@@ -24,7 +24,7 @@ RETINA gives the FM-1 **an eye**: your phone's camera. What the eye sees **is th
 
 ## The first minute
 
-1. Switch it on and play: that is **IRIS**, the first picture. Turn **PRESETS**: every picture sounds different.
+1. Switch it on and play: that is **ARCHES**, the first picture. Turn **PRESETS**: every picture sounds different.
 2. Turn knob 1 (**SCAN**): the line moves over the picture and the sound with it. Turn knob 3 (**FOCUS**): soft, sharp.
 3. Turn **ALGORITHM**: the same picture read another way.
 4. Press **SEQ**, then **PLAY**: the picture plays. Turn knob 1 (**NOTES**): how many notes a step may have.
@@ -82,7 +82,7 @@ pictures go over the cable to your FM-1 and nowhere else. If the phone is unplug
 
 ## HOME: the sound eye
 
-<p align="center"><img src="screenshots/home.png" width="320" alt="HOME: toy bricks with a glowing wave along a line across them; a shut eye, a phone, the level; SCAN 42%, ANGLE LEVEL, FOCUS 72%, AFTERIMAGE 59 MS">
+<p align="center"><img src="screenshots/home.png" width="320" alt="HOME: planes of colour with a glowing wave along a line across them; a shut eye, a phone, the level; SCAN 42%, ANGLE LEVEL, FOCUS 72%, AFTERIMAGE 59 MS">
 <img src="screenshots/home-phone.png" width="320" alt="HOME with a phone: the eye is open, the phone lit; THE PHONE IS HERE: LOOK!"></p>
 
 The picture, the line across it, and the wave it makes, drawn on the line. On the right: the eye (open or shut), the
@@ -99,7 +99,7 @@ A blank wall is silent. That is not a fault: there is nothing to see.
 
 ### ALGORITHM: three ways to read a picture
 
-<p align="center"><img src="screenshots/spectrum.png" width="320" alt="SPECTRUM on a city at night"> <img src="screenshots/drawn.png" width="320" alt="DRAWN: three pen lines on paper, the chosen one red"></p>
+<p align="center"><img src="screenshots/spectrum.png" width="320" alt="SPECTRUM on bars of light in the dark"> <img src="screenshots/drawn.png" width="320" alt="DRAWN: three pen lines on paper, the chosen one red"></p>
 
 - **WAVE**: the light and dark along the line is the wave itself.
 - **SPECTRUM**: the line shows how loud each harmonic is, low on the left, high on the right.
@@ -152,7 +152,7 @@ the line further along the picture, there and back, so every note sounds differe
 ## SEQ: the sequence eye
 
 <p align="center"><img src="screenshots/seq.png" width="320" alt="SEQ: a sheet of coloured dots, each a note; the step now playing lit">
-<img src="screenshots/seq-phone.png" width="320" alt="SEQ with a phone looking at toy bricks: the notes it found"></p>
+<img src="screenshots/seq-phone.png" width="320" alt="SEQ with a phone looking at coloured arches: the notes it found"></p>
 
 The whole picture is a grid: left to right is time, eight rows are eight notes of the scale, the highest on top. What
 **stands out** plays: things darker than what is round them, strong colours, and in the dark, lights. Something long is held.
@@ -196,7 +196,7 @@ your notes and the recorded SCAN. (With the ARP on, REC does not record the keys
 
 <p align="center"><img src="screenshots/save.png" width="320" alt="SAVE asks: SAVE TO USER 1? SAVE: YES"></p>
 
-The ten pictures: **IRIS**, **TIDE**, **TOY BRICKS**, **KNITTING**, **BARK**, **CITY AT NIGHT**, **AWNING**, **FERNS**, **PEN WAVES**,
+The ten pictures: **ARCHES**, **TIDE**, **PLANES**, **RIPPLE**, **BARK**, **SIGNALS**, **AWNING**, **FERNS**, **PEN WAVES**,
 **CONFETTI**. Each comes with its own way of being played. Then **USER 1** to **8**.
 
 While the sequence plays, PRESETS changes **only the eye of the page you are on**, so the music goes on. Stopped, it changes both.

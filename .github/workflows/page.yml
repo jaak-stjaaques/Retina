@@ -5,7 +5,7 @@ name: The camera page
 on:
   push:
     branches: [main]
-    paths: ['docs/index.html']
+    paths: ['docs/index.html', 'docs/*.svg']
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir page && cp docs/index.html docs/IBMPlexMono-Medium.ttf docs/IBMPlexMono-OFL.txt docs/.nojekyll page/
+          mkdir page && cp docs/index.html docs/logo.svg docs/eye.svg docs/IBMPlexMono-Medium.ttf docs/IBMPlexMono-OFL.txt docs/.nojekyll page/
           cd page && git init -q -b gh-pages && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "the camera page of $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages

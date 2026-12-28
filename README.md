@@ -2,11 +2,11 @@
 
 <p align="center">
   <img src="docs/screenshots/boot.png" width="320" alt="RETINA's boot screen: an eye whose iris is made of bars like a sound's harmonics">
-  <img src="docs/screenshots/home.png" width="320" alt="HOME: a picture of toy bricks, a line across it and the wave it makes; SCAN, ANGLE, FOCUS, AFTERIMAGE">
+  <img src="docs/screenshots/home.png" width="320" alt="HOME: an abstract picture of coloured planes, a line across it and the wave it makes; SCAN, ANGLE, FOCUS, AFTERIMAGE">
 </p>
 <p align="center">
   <img src="docs/screenshots/seq-phone.png" width="320" alt="SEQ: the notes found in what the phone sees; NOTES, DENSITY, STEPS, RATE">
-  <img src="docs/screenshots/spectrum.png" width="320" alt="SPECTRUM: a city at night read as harmonics">
+  <img src="docs/screenshots/spectrum.png" width="320" alt="SPECTRUM: bars of light in the dark, read as harmonics">
 </p>
 
 > [!WARNING]
@@ -31,7 +31,7 @@ cannot do it: no browser there can talk to a USB instrument. The pictures go to 
 
 [Read the operator manual](docs/OPERATOR-MANUAL.md) · [Credits and licenses](LICENSING.md) · [Changelog](CHANGELOG.md)
 
-**Version 0.0.1** builds as `retina_0.0.1.fwsc` (on the `build` branch; a tagged release: `retina-0.0.1.fwsc`).
+**Version 0.0.2** builds as `retina_0.0.2.fwsc` (on the `build` branch; a tagged release: `retina-0.0.2.fwsc`).
 
 ## Build
 

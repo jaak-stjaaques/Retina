@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2
+
+- Four new built-in pictures, all abstract: **ARCHES**, **PLANES**, **RIPPLE** and **SIGNALS** (instead of IRIS, TOY BRICKS,
+  KNITTING and CITY AT NIGHT).
+- The camera page shows the same logo as the FM-1's boot screen.
+
 ## 0.0.1
 
 The first version. Not yet tested on a real FM-1.

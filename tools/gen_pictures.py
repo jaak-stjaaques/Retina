@@ -27,23 +27,20 @@ def mix(a, b, t):
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def iris():
-    r = random.Random(3)
-    im, d = canvas((26, 20, 24))
-    cx, cy, R = w / 2, h / 2, h * 0.86
-    for i in range(2600):
-        a = r.random() * math.tau
-        r0 = R * (0.30 + 0.10 * r.random())
-        r1 = R * (0.55 + 0.42 * r.random())
-        t = r.random()
-        c = mix((236, 150, 62), (72, 140, 146), 0.5 + 0.5 * math.sin(a * 5 + t * 2)) if t < .8 else (250, 220, 160)
-        c = mix(c, (30, 20, 24), r.random() * 0.55)
-        wob = 0.05 * math.sin(r1 * .1)
-        d.line([(cx + math.cos(a) * r0, cy + math.sin(a) * r0), (cx + math.cos(a + wob) * r1, cy + math.sin(a + wob) * r1)],
-               fill=c, width=r.choice([1, 2, 2, 3]))
-    d.ellipse([cx - R * .33, cy - R * .33, cx + R * .33, cy + R * .33], fill=(12, 10, 14))
-    d.ellipse([cx - R * .20, cy - R * .24, cx - R * .06, cy - R * .10], fill=(244, 244, 238))
-    return im
+def arches():
+    """two sets of arches, one rising, one hanging, each band lit from one side"""
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    im = np.ones((h, w, 3)) * [30, 26, 62] + (y / h)[..., None] * [40, 12, 26]
+    warm = [(112, 44, 104), (206, 66, 92), (244, 118, 74), (252, 186, 110), (250, 230, 196), (58, 62, 122)]
+    cool = [(34, 74, 120), (42, 126, 146), (122, 190, 178), (238, 224, 190), (232, 130, 104), (70, 38, 92)]
+    for cx, cy, r0, cols in ((.70 * w, -.06 * h, .98 * h, cool), (.27 * w, 1.05 * h, 1.02 * h, warm)):
+        d, side = np.hypot(x - cx, y - cy), np.arctan2(np.abs(y - cy), x - cx) / math.pi    # 0 on the right .. 1 on the left
+        for i, c in enumerate(cols):
+            r, b = r0 * (1 - i / 6.6), r0 / 6.6
+            k = 1 / (1 + np.exp(np.clip((d - r) * .55, -40, 40)))[..., None]
+            lit = .66 + .40 * side + .16 * np.clip((r - d) / b, 0, 1)
+            im = im * (1 - k) + np.array(c, float) * lit[..., None] * k
+    return Image.fromarray(np.clip(im, 0, 255).astype("uint8"))
 
 
 def tide():
@@ -60,45 +57,35 @@ def tide():
     return Image.fromarray(np.clip(im * (1 - edge) + foam * edge, 0, 255).astype("uint8"))
 
 
-def bricks():
-    r = random.Random(11)
-    im, d = canvas((20, 20, 26))
-    cols = [(201, 26, 9), (242, 205, 55), (0, 85, 191), (35, 120, 65), (244, 244, 240), (254, 138, 24), (90, 196, 220)]
-    bh = h // 5
-    for row in range(5):
-        x = -r.choice([0, 1, 2]) * bh // 2
-        last = None
-        while x < w:
-            n = r.choice([1, 2, 2, 3, 4])
-            c = r.choice([q for q in cols if q != last])
-            last = c
-            bw = n * bh * 3 // 4
-            y = row * bh
-            d.rectangle([x, y, x + bw - 3, y + bh - 3], fill=c)
-            d.rectangle([x, y + bh - 10, x + bw - 3, y + bh - 3], fill=mix(c, (0, 0, 0), .35))
-            for k in range(n):
-                sx = x + k * bh * 3 // 4 + 11
-                d.ellipse([sx, y + 12, sx + 26, y + 38], fill=mix(c, (255, 255, 255), .35))
-                d.ellipse([sx + 2, y + 16, sx + 26, y + 40], fill=mix(c, (0, 0, 0), .12))
-            x += bw
-    return im
+def planes():
+    """large sheets of coloured glass, lying over one another"""
+    im = np.ones((h, w, 3)) * [240, 230, 212]
+    sheets = [([(0, 0), (.34, 0), (.16, 1), (0, 1)], (232, 92, 60)), ([(.20, 0), (.62, 0), (.40, 1), (.08, 1)], (246, 188, 92)),
+              ([(.46, 0), (.70, 0), (.92, 1), (.52, 1)], (38, 120, 140)), ([(.30, .42), (1, .10), (1, .58), (.24, .86)], (232, 128, 142)),
+              ([(.66, 0), (1, 0), (1, .74)], (30, 62, 118)), ([(0, .62), (.46, .74), (.60, 1), (0, 1)], (52, 58, 104)),
+              ([(.70, 1), (.86, .30), (1, .50), (1, 1)], (244, 164, 84))]
+    for pts, c in sheets:
+        m = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(m).polygon([(px * w, py * h) for px, py in pts], fill=255)
+        k = np.asarray(m.filter(ImageFilter.GaussianBlur(1.5))).astype(float)[..., None] / 255
+        ys, xs = np.mgrid[0:h, 0:w]
+        k = k * (.72 + .26 * (xs / w * .6 + ys / h * .4))[..., None]
+        glass = im * np.array(c, float) / 255 * .72 + np.array(c, float) * .28     # half paint, half glass
+        im = im * (1 - k) + glass * k
+    return Image.fromarray(np.clip(im, 0, 255).astype("uint8"))
 
 
-def knitting():
-    im, d = canvas((112, 28, 56))
-    sx, sy = 32, 24
-    for row in range(-1, h // sy + 2):
-        for col in range(w // sx + 1):
-            x, y = col * sx, row * sy
-            band = (row // 2) % 4
-            c = [(232, 105, 138), (232, 105, 138), (246, 226, 206), (64, 152, 160)][band]
-            if band == 2 and col % 2:
-                c = (64, 152, 160)
-            for sgn in (-1, 1):
-                p = [(x + 16 + sgn * 14, y - 8), (x + 16 + sgn * 12, y + 4), (x + 16 + sgn * 2, y + 18)]
-                d.line(p, fill=mix(c, (0, 0, 0), .3), width=13, joint="curve")
-                d.line([(q[0], q[1] - 2) for q in p], fill=c, width=8, joint="curve")
-    return im.filter(ImageFilter.GaussianBlur(1))
+def ripple():
+    """thin lines that swell and lean together, as op art has them"""
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    u, v = x / w, y / h
+    bend = .055 * np.sin(v * 5.2 + 1.1) * np.sin(u * 4.1 + .4) + .03 * np.sin(v * 9 - u * 6)
+    ph = (u + bend) * 26 * math.tau / (1 + .35 * np.sin(u * math.pi))
+    width = .5 + .36 * np.sin(u * 5.5 + v * 3.4)
+    k = 1 / (1 + np.exp(-(np.sin(ph) + 1 - 2 * width) * 7))
+    a = np.stack([250 - 30 * v, 214 - 74 * v + 12 * u, 196 - 30 * v + 30 * u], -1)      # shell to rose
+    b = np.stack([30 + 92 * u, 34 + 8 * v, 84 + 34 * (1 - u)], -1)                      # ink to plum
+    return Image.fromarray(np.clip(a * k[..., None] + b * (1 - k[..., None]), 0, 255).astype("uint8"))
 
 
 def bark():
@@ -116,28 +103,25 @@ def bark():
     return im.filter(ImageFilter.GaussianBlur(1.2))
 
 
-def windows():
-    r = random.Random(23)
-    im, d = canvas((14, 18, 38))
-    for i in range(70):
-        x, y = r.random() * w, r.random() * h * .4
-        d.ellipse([x, y, x + 3, y + 3], fill=(150, 160, 200))
-    x = 0
-    while x < w:
-        bw = r.choice([72, 88, 104, 120])
-        top = int(h * r.uniform(.04, .5))
-        base = mix((26, 32, 62), (44, 40, 74), r.random())
-        d.rectangle([x, top, x + bw - 5, h], fill=base)
-        n = bw // 24
-        gap = (bw - 5 - n * 13) // (n + 1)
-        for yy in range(top + 12, h, 25):
-            for k in range(n):
-                lit = r.random()
-                c = (255, 206, 104) if lit < .30 else (255, 146, 78) if lit < .38 else (140, 214, 236) if lit < .44 else mix(base, (0, 0, 0), .35)
-                xx = x + gap + k * (13 + gap)
-                d.rectangle([xx, yy, xx + 13, yy + 14], fill=c)
-        x += bw
-    return im
+def signals():
+    """bars of light in the dark, long and short, in rows"""
+    r = random.Random(29)
+    im, d = canvas((12, 14, 28))
+    glow = Image.new("RGB", (w, h), (0, 0, 0))
+    g = ImageDraw.Draw(glow)
+    cols = [(255, 176, 96), (255, 108, 92), (112, 206, 214), (238, 232, 214), (150, 128, 236)]
+    for row in range(16):
+        y, t = row * 20 + 4, 12 if row % 2 == 0 else 4
+        x = r.uniform(-40, 30)
+        while x < w:
+            ln = r.choice([12, 12, 20, 34, 60, 118])
+            if r.random() < (.42 if t > 4 else .55):
+                c = mix((12, 14, 28), r.choice(cols), r.uniform(.55, 1) if t > 4 else r.uniform(.2, .5))
+                d.rectangle([x, y, x + ln, y + t], fill=c)
+                g.rectangle([x, y, x + ln, y + t], fill=c)
+            x += ln + r.choice([10, 16, 28, 52])
+    a = np.asarray(im).astype(float) + np.asarray(glow.filter(ImageFilter.GaussianBlur(11))).astype(float) * .55
+    return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
 
 
 def stripes():
@@ -208,8 +192,8 @@ def confetti():
     return im
 
 
-PICTURES = [("IRIS", iris), ("TIDE", tide), ("TOY BRICKS", bricks), ("KNITTING", knitting), ("BARK", bark),
-            ("CITY AT NIGHT", windows), ("AWNING", stripes), ("FERNS", fern), ("PEN WAVES", pen_waves), ("CONFETTI", confetti)]
+PICTURES = [("ARCHES", arches), ("TIDE", tide), ("PLANES", planes), ("RIPPLE", ripple), ("BARK", bark),
+            ("SIGNALS", signals), ("AWNING", stripes), ("FERNS", fern), ("PEN WAVES", pen_waves), ("CONFETTI", confetti)]
 
 
 def pack(v):                            # eight 7-bit values -> seven bytes, the lowest first

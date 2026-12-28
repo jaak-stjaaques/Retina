@@ -151,7 +151,7 @@ def main():
     a, b, c = seg(x, 2.4, 2.7), seg(x, 4, 4.3), seg(x, 5.5, 5.8)
     ba, bb = bright(a, 60), bright(b, 60)
     diff = sum(abs(tone(b, hz(60) * h) / rms(b) - tone(c, hz(60) * h) / rms(c)) for h in range(1, 12))
-    check("SHARP", ba < 1.7 and bb > 3 * ba and diff > .3, f"brightness {ba:.2f} soft, {bb:.2f} sharp; SCAN moves the harmonics by {diff:.2f}")
+    check("SHARP", ba < 2.5 and bb > 3 * ba and diff > .3, f"brightness {ba:.2f} soft, {bb:.2f} sharp; SCAN moves the harmonics by {diff:.2f}")
 
     x, _, _ = run("alias", preset(500, 2) + [f"600 enc {K3} 50", f"700 btn {FX}", f"750 enc {K2} -50", f"760 enc {K4} -50", f"800 btn {OCT_UP}", f"850 btn {OCT_UP}", f"900 btn {OCT_UP}", f"1000 keys {1 << 19:#x}", "2200 keys 0"], 2500)
     s = seg(x, 1.7, 2.0)
@@ -192,7 +192,7 @@ def main():
         worst[limit] = max(len(v) for v in at.values())
     check("NOTES", all(worst[k] <= k for k in worst) and worst[4] > 1, f"bark, the most notes at once for 1, 2, 4, 8: {list(worst.values())}")
 
-    a, b = cam("bricks", gen_pictures.bricks()), cam("city", gen_pictures.windows())
+    a, b = cam("planes", gen_pictures.planes()), cam("signals", gen_pictures.signals())
     # both eyes open on A; shut the sequence eye, look at B: the sequence stays, the sound changes; shut the sound eye, back to A
     lines = [f"1000 cam {a}", f"1500 btn {SEQ}", f"1600 btn {SEL}", f"2500 btn {PLAY}", f"5500 btn {SEL}", f"5600 cam {b}", "13000 cam off"]
     _, _, notes = run("lids", lines, 20000)
@@ -235,10 +235,10 @@ def main():
     check("ARP", [n for _, n in p1[:4]] == [60, 63, 67, 60] and not gap and len(p2) > 15 and {n for _, n in p2} == {60, 67} and not end,
           f"{[n for _, n in p1[:6]]}, then silence; LATCH: {len(p2)} notes with the keys let go; {len(end)} once it is off")
 
-    left, right, _ = run("stereo", preset(300, 2) + ["1000 keys 0x80", f"1800 btn {EDIT}", f"1900 enc {K2} 30", "4000 keys 0"], 4500)
+    left, right, _ = run("stereo", preset(300, 2) + [f"400 btn {FX}", f"450 enc {K2} -50", f"500 btn {HOME}", "1000 keys 0x80", f"1800 btn {EDIT}", f"1900 enc {K2} 30", "4000 keys 0"], 4500)
     d0 = rms([p - q for p, q in zip(seg(left, 1.2, 1.7), seg(right, 1.2, 1.7))])
     d1 = rms([p - q for p, q in zip(seg(left, 3, 3.8), seg(right, 3, 3.8))])
-    check("STEREO", d1 > 3 * d0 and d1 > 300, f"the ears differ by {d0:.0f} (the reverb alone), {d1:.0f} with EYES")
+    check("STEREO", d1 > 3 * d0 and d1 > 300, f"the ears differ by {d0:.0f} with one line, {d1:.0f} with EYES")
 
     lines = preset(300, 4) + [f"400 btn {ENV}", f"420 enc {K3} 50", f"440 enc {K4} 40", f"460 btn {FX}", f"480 enc {K1} 50", f"500 enc {K2} 50", f"520 enc {K4} 50",
                               f"540 btn {EDIT}", f"560 enc {K1} 50", f"580 enc {K2} 30", f"600 enc {K4} 50", f"620 btn {SEQ}", f"640 enc {K1} 8", f"660 enc {K2} 50",

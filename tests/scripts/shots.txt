@@ -1,4 +1,4 @@
-# the screens for the manual and the card (tools/make_card.py). The phone sees ferns, then toy bricks: tests/eye.py's
+# the screens for the manual and the card (tools/make_card.py). The phone sees arches: tests/eye.py's
 # pictures, made by tools/make_card.py --pictures
 900 shot
 # HOME, built-in
@@ -21,7 +21,7 @@
 5600 btn 12
 # the phone: two eyes on it
 5700 btn 8
-5800 cam build/host/bricks.eye
+5800 cam build/host/arches.eye
 7000 shot
 7100 btn 11
 7200 btn 3
