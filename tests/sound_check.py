@@ -111,12 +111,13 @@ def hz(n):
 
 def pitch(x):
     """the note: the shortest lag at which the sound repeats itself"""
-    a = np.asarray(x, float)
+    a = np.asarray(x[:6000], float)              # (eight points a sample: a lag is seldom a whole number of samples)
+    a = np.interp(np.arange(0, len(a) - 1, 1 / 8), np.arange(len(a)), a)
     n = len(a) // 2
-    best = [(float(np.dot(a[:n], a[k:k + n]) / math.sqrt(np.dot(a[:n], a[:n]) * np.dot(a[k:k + n], a[k:k + n]))), k) for k in range(15, 700)]
+    best = [(float(np.dot(a[:n], a[k:k + n]) / math.sqrt(np.dot(a[:n], a[:n]) * np.dot(a[k:k + n], a[k:k + n]))), k) for k in range(120, 5600, 2)]
     top = max(c for c, _ in best)
     k = next(k for i, (c, k) in enumerate(best) if c > top - .03 and c >= best[min(i + 1, len(best) - 1)][0])
-    return round(69 + 12 * math.log2(FS / k / 440))
+    return round(69 + 12 * math.log2(FS * 8 / k / 440))
 
 
 def bright(x, note):

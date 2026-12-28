@@ -27,19 +27,20 @@ def mix(a, b, t):
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def arches():
-    """two sets of arches, one rising, one hanging, each band lit from one side"""
+def halo():
+    """light in a dark room: soft ovals, one inside the other, each with its own glow"""
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    im = np.ones((h, w, 3)) * [30, 26, 62] + (y / h)[..., None] * [40, 12, 26]
-    warm = [(112, 44, 104), (206, 66, 92), (244, 118, 74), (252, 186, 110), (250, 230, 196), (58, 62, 122)]
-    cool = [(34, 74, 120), (42, 126, 146), (122, 190, 178), (238, 224, 190), (232, 130, 104), (70, 38, 92)]
-    for cx, cy, r0, cols in ((.70 * w, -.06 * h, .98 * h, cool), (.27 * w, 1.05 * h, 1.02 * h, warm)):
-        d, side = np.hypot(x - cx, y - cy), np.arctan2(np.abs(y - cy), x - cx) / math.pi    # 0 on the right .. 1 on the left
-        for i, c in enumerate(cols):
-            r, b = r0 * (1 - i / 6.6), r0 / 6.6
-            k = 1 / (1 + np.exp(np.clip((d - r) * .55, -40, 40)))[..., None]
-            lit = .66 + .40 * side + .16 * np.clip((r - d) / b, 0, 1)
-            im = im * (1 - k) + np.array(c, float) * lit[..., None] * k
+    u, v = (x / w - .5) * 2, y / h - .5
+    im = np.ones((h, w, 3)) * [20, 22, 58] + (v[..., None] + .5) * [34, 6, 30]
+    layers = [(.00, .00, .96, .62, (92, 40, 120)), (.05, .01, .76, .48, (204, 58, 104)), (-.04, .00, .56, .36, (250, 120, 72)),
+              (.03, -.01, .37, .245, (255, 196, 120)), (.00, .00, .19, .13, (72, 92, 168))]
+    for cx, cy, a, b, c in layers:
+        d = np.sqrt(((u - cx) / a) ** 2 + ((v - cy) / b) ** 2)
+        inside = 1 / (1 + np.exp((d - 1) * 38))
+        glow = np.exp(-np.clip(d - 1, 0, None) * 5) * .32 * (1 - inside)
+        shade = .60 + .40 * np.clip(d, 0, 1) ** 2.2
+        k = (inside + glow)[..., None]
+        im = im * (1 - k) + np.array(c, float) * shade[..., None] * k
     return Image.fromarray(np.clip(im, 0, 255).astype("uint8"))
 
 
@@ -192,7 +193,7 @@ def confetti():
     return im
 
 
-PICTURES = [("ARCHES", arches), ("TIDE", tide), ("PLANES", planes), ("RIPPLE", ripple), ("BARK", bark),
+PICTURES = [("HALO", halo), ("TIDE", tide), ("PLANES", planes), ("RIPPLE", ripple), ("BARK", bark),
             ("SIGNALS", signals), ("AWNING", stripes), ("FERNS", fern), ("PEN WAVES", pen_waves), ("CONFETTI", confetti)]
 
 

@@ -166,7 +166,7 @@ static void defaults_into(patch_t *p)
 }
 /* how each built-in picture is played: the defaults, then these settings changed (number, value; 0xFF ends it) */
 static const uint8_t picture_diff[PICTURES][28] = {
-    /* ARCHES */ {PR_SCAN, 58, PR_FOCUS, 66, PR_EYES, 24, PR_REVERB, 44, PR_ATK, 16, PR_REL, 46, 0xFF},
+    /* HALO */ {PR_SCAN, 40, PR_FOCUS, 66, PR_EYES, 24, PR_REVERB, 44, PR_ATK, 16, PR_REL, 46, 0xFF},
     /* TIDE */ {PR_SCAN, 40, PR_ANGLE, 126, PR_FOCUS, 56, PR_LFO_ON, 1, PR_LFO_RATE, 16, PR_LFO_DEPTH, 24, PR_AFTER, 50,
                 PR_ATK, 46, PR_REL, 60, PR_REVERB, 60, PR_EYES, 40, 0xFF},
     /* PLANES */ {PR_SCAN, 42, PR_FOCUS, 72, PR_SUS, 40, PR_DEC, 34, PR_ECHO, 26, PR_NOTES, 1, 0xFF},

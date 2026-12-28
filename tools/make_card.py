@@ -16,7 +16,7 @@ if "--pictures" in sys.argv:            # what the pretend phone sees
     import eye
     import gen_pictures
     host.mkdir(parents=True, exist_ok=True)
-    (host / "arches.eye").write_bytes(eye.raw(gen_pictures.arches()))
+    (host / "halo.eye").write_bytes(eye.raw(gen_pictures.halo()))
     sys.exit()
 shots = {"boot": 900, "home": 2500, "spectrum": 3300, "drawn": 3900, "seq": 5550, "home-phone": 7000, "seq-phone": 8450,
          "seq-rec": 10300, "edit": 12700, "env": 14400, "fx": 16100, "lfo": 17900, "arp": 19800, "glo": 21500, "glo2": 23200,

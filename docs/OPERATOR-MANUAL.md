@@ -24,7 +24,7 @@ RETINA gives the FM-1 **an eye**: your phone's camera. What the eye sees **is th
 
 ## The first minute
 
-1. Switch it on and play: that is **ARCHES**, the first picture. Turn **PRESETS**: every picture sounds different.
+1. Switch it on and play: that is **HALO**, the first picture. Turn **PRESETS**: every picture sounds different.
 2. Turn knob 1 (**SCAN**): the line moves over the picture and the sound with it. Turn knob 3 (**FOCUS**): soft, sharp.
 3. Turn **ALGORITHM**: the same picture read another way.
 4. Press **SEQ**, then **PLAY**: the picture plays. Turn knob 1 (**NOTES**): how many notes a step may have.
@@ -152,7 +152,7 @@ the line further along the picture, there and back, so every note sounds differe
 ## SEQ: the sequence eye
 
 <p align="center"><img src="screenshots/seq.png" width="320" alt="SEQ: a sheet of coloured dots, each a note; the step now playing lit">
-<img src="screenshots/seq-phone.png" width="320" alt="SEQ with a phone looking at coloured arches: the notes it found"></p>
+<img src="screenshots/seq-phone.png" width="320" alt="SEQ with a phone looking at glowing ovals: the notes it found"></p>
 
 The whole picture is a grid: left to right is time, eight rows are eight notes of the scale, the highest on top. What
 **stands out** plays: things darker than what is round them, strong colours, and in the dark, lights. Something long is held.
@@ -196,7 +196,7 @@ your notes and the recorded SCAN. (With the ARP on, REC does not record the keys
 
 <p align="center"><img src="screenshots/save.png" width="320" alt="SAVE asks: SAVE TO USER 1? SAVE: YES"></p>
 
-The ten pictures: **ARCHES**, **TIDE**, **PLANES**, **RIPPLE**, **BARK**, **SIGNALS**, **AWNING**, **FERNS**, **PEN WAVES**,
+The ten pictures: **HALO**, **TIDE**, **PLANES**, **RIPPLE**, **BARK**, **SIGNALS**, **AWNING**, **FERNS**, **PEN WAVES**,
 **CONFETTI**. Each comes with its own way of being played. Then **USER 1** to **8**.
 
 While the sequence plays, PRESETS changes **only the eye of the page you are on**, so the music goes on. Stopped, it changes both.
