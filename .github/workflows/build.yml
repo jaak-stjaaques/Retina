@@ -1,0 +1,46 @@
+# Builds the FM-1 package on GitHub and leaves the latest one on the branch `build`. Nothing is released here.
+name: build
+on:
+  push:
+    branches-ignore: [build]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Python packages
+        run: |
+          sudo apt-get install -y -qq libfribidi0
+          python3 -m pip install Pillow
+      - name: Host tests
+        run: sh tests.sh
+      - name: JieLi toolchain
+        run: sh base/tools/get_toolchain.sh
+      - name: JieLi AC79 SDK
+        run: |
+          for i in 1 2 3; do
+            git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+                https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK
+            sleep 20
+          done
+          test -d ~/fw-AC79_AIoT_SDK
+      - name: Build
+        run: sh build.sh
+      - name: The package on the branch `build`
+        run: |
+          mkdir latest && cp app/build/sympathy.fwsc latest/sympathy_signal-test.fwsc
+          cd latest
+          git init -q -b build
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "build of $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build

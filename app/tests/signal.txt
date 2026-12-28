@@ -1,0 +1,27 @@
+# The simulated partner (host only) heard at two strengths, then gone
+wait 3000
+expect heard 0
+shot searching.png
+wifi_air rssi -40
+jank_peer 120 9
+wait 6000
+expect heard 1
+expect signal <-37
+expect signal >-43
+tap PLAY
+wait 6000
+expect spots 1
+expect spot1 -40
+wifi_air rssi -72
+wait 9000
+expect signal <-68
+tap PLAY
+wait 6000
+expect spots 2
+shot signal.png
+jank_peer off
+wait 4000
+expect heard 0
+tap REC
+wait 200
+expect spots 0

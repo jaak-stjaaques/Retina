@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SYMPATHY's build settings (base/tools/build.py)
+name = "SYMPATHY"
+id_prefix = "FM-1_6290"        # package identity, SYMPATHY's own
+usb_manufacturer = "jaak-stjaaques"
+usb_product = "SYMPATHY FM-1"
+ble = true                     # the radio: fm1-base's own Bluetooth stack starts it (Bluetooth itself stays off, app.h)
+ble_stack = "own"
+wifi = true
+wifi_stack = "own"
+wifi_jank = true               # FM-1 to FM-1, no router
+usb_audio_in = false
+usb_audio_out = false
+licence = "GPL-3.0-only"
+repo = "https://github.com/jaak-stjaaques/Sympathy"
