@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* RETINA's scales (from BUOY, by way of ORRERY): what the keys and the chords are built on. BUOY's scales,
+/* RETINA's scales (from BUOY, by way of ORRERY): what the keys and the sequence are built on. BUOY's scales,
  * and ORRERY's SPHERES (the major scale in pure fifths).
- * The keys and the chords only deal in "steps" (0 = the root, 1 = the next note of the scale, ...). Here a step
- * becomes a pitch. RETINA keeps the scale on C; the tape's key (GLO) moves the notes afterwards.
+ * The keys and the sequence only deal in "steps" (0 = the root, 1 = the next note of the scale, ...). Here a step
+ * becomes a pitch. RETINA keeps the scale on C; the KEY (GLO) moves the notes afterwards.
  * Some scales are not on the piano's grid: their notes carry cents (MIDI out sends the nearest key). */
 static struct { const char *name; uint16_t steps; int8_t cents[12]; } scales[] = {
     {"CHROMATIC", 0xfffu, {0}},

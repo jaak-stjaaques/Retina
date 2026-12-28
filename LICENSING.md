@@ -6,19 +6,17 @@ complete source under the same licence too.
 
 ## RETINA
 
-- The app (`firmware/src/dinghy.c`): the sounds, the keys and the chords, the pages and the tape drawn on them; the
-  sound (`firmware/src/retina.h`): the tape and its wear, the varispeed and the motor, the ENSEMBLE, HORN and ORGAN
-  voices, the ensemble chorus; `tools/gen_tables.py`, `tools/gen_boot_logo.py`, `tools/make_card.py`,
-  `tests/sound_check.py`, the docs and the screens: jaak-stjaaques, written with Claude (Anthropic).
-- From the same author's **ORRERY** (and through it **ROSIN**, **SKIRL**, **SWELL**, **LOOPHEADS**, **BUOY**): the 49
-  scales (`scale.h`), the IBM Plex Mono screen font (`ui_font.h`, `tools/gen_ui_font.py`), the text drawing over a
-  colour in `gfx.c`, the page layout, the ARP, the phase distortion, the reverb, the echo and the limiter, and the main
-  loop's way of drawing only what changed.
-- The ideas it plays with belong to everyone: the tape loop and its wear, retina (the magnetism a material keeps),
-  the varispeed, the string ensemble and the drawbar organ, mu-law (G.711), the Schroeder reverb. The idea of a loop that
-  falls apart as it plays is William Basinski's (*The Disintegration Loops*, 2002); none of his sound is in RETINA.
-- The boot screen is [the coating ring](assets/retina-boot.png) (`assets/logo.png`), drawn by
-  `tools/gen_boot_logo.py`; it replaces Dinghy's logo.
+- The app (`firmware/src/dinghy.c`), the eyes (`eye.h`), the phone's pictures coming in (`eye_link.h`, its hook in `usb.c`),
+  the sound (`retina.h`), the camera page (`docs/index.html`), the pictures and the logo (`tools/gen_pictures.py`,
+  `tools/gen_boot_logo.py`, `assets/`), `tools/gen_tables.py`, `tools/gen_qr.py`, `tools/make_card.py`,
+  `tests/sound_check.py`, `tests/eye.py`, `tests/eye_link_test.c`, the pretend phone in `tests/host.c`, the docs and the
+  screens: jaak-stjaaques, written with Claude (Anthropic).
+- From the same author's **REMANENCE** (and through it **ORRERY**, **ROSIN**, **SKIRL**, **SWELL**, **LOOPHEADS**, **BUOY**):
+  the 49 scales (`scale.h`), the IBM Plex Mono screen font (`ui_font.h`, `tools/gen_ui_font.py`), the text drawing over a
+  colour in `gfx.c`, the page layout, the ARP, the envelopes, the reverb, the echo and the limiter, and the main loop's way
+  of drawing only what changed.
+- The ideas it plays with belong to everyone: sound drawn as light, wavetables, additive synthesis, the Schroeder reverb,
+  mu-law (G.711).
 
 ## Who made what (Dinghy)
 
@@ -37,12 +35,11 @@ complete source under the same licence too.
 | What | Licence | Where |
 | --- | --- | --- |
 | The screen mirror: `firmware/src/screen_mirror/` (`screen_mirror.c`, `.h`), Copyright (c) 2026 Patrick F. Kellogg, for his [FM-1 Mirror](https://github.com/pfkellogg/fm1-mirror) app | MIT | `firmware/src/screen_mirror/LICENSE` |
-| IBM Plex Mono Medium, rendered into `firmware/gen/ui_font.h` | SIL OFL 1.1 | `assets/fonts/IBMPlexMono-OFL.txt` |
+| IBM Plex Mono Medium, rendered into `firmware/gen/ui_font.h`; also the camera page's font, `docs/IBMPlexMono-Medium.ttf` | SIL OFL 1.1 | `assets/fonts/IBMPlexMono-OFL.txt` |
 | Terminus font 8x16 (ter-u16n), rendered into `firmware/gen/felucca_font.h` | SIL OFL 1.1 | `assets/fonts/Terminus-LICENSE.txt` |
 | JieLi AC79 SDK: `uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin` are read from your SDK checkout at build time and placed in the package; no SDK files are in this tree | Apache-2.0 | <https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK> |
 
 ## Trademarks
 
 "Felucca" and "Hügelton Instruments" are names of Hügelton Instruments; "M-VAVE", "FM-1", "SMK-37" and "MKE-P37"
-belong to their owners. RETINA and Dinghy are not made or endorsed by them; nor is it made or endorsed by William
-Basinski.
+belong to their owners. RETINA and Dinghy are not made or endorsed by them.
