@@ -61,7 +61,7 @@ pictures go over the cable to your FM-1 and nowhere else. If the phone is unplug
 | Button | What it does |
 | --- | --- |
 | **HOME** | The sound eye: SCAN, ANGLE, FOCUS, AFTERIMAGE. |
-| **EDIT** | CONTRAST, EYES, DRIFT, SUB. |
+| **EDIT** | CONTRAST, WIDTH, DRIFT, SUB. |
 | **ENV** | ATTACK, DECAY, SUSTAIN, RELEASE. |
 | **FX** | SPACE, REVERB, ECHO TIME, ECHO. |
 | **LFO** | TARGET, RATE, DEPTH, SHAPE. LFO again: on / off. |
@@ -77,7 +77,7 @@ pictures go over the cable to your FM-1 and nowhere else. If the phone is unplug
 | Encoder, on every page | |
 | --- | --- |
 | **ALGORITHM** | How the picture is read: WAVE, SPECTRUM, DRAWN. |
-| **PRESETS** | The pictures: ten built in, then USER 1 to 8. |
+| **PRESETS** | The pictures: ten built in, then USER 1 to 8. On SEQ for the sequence, on GLO for both, elsewhere for the sound. |
 | **SELECT** | ZOOM: the line gets shorter, so a small part of the picture fills the whole wave. |
 
 ## HOME: the sound eye
@@ -108,14 +108,14 @@ A blank wall is silent. That is not a fault: there is nothing to see.
 
 ## EDIT
 
-<p align="center"><img src="screenshots/edit.png" width="320" alt="EDIT: the wave each ear hears; CONTRAST, EYES, DRIFT, SUB"></p>
+<p align="center"><img src="screenshots/edit.png" width="320" alt="EDIT: the wave each ear hears; CONTRAST, WIDTH, DRIFT, SUB"></p>
 
-The wave each ear hears.
+The wave you hear. With WIDTH or DRIFT up there are two: one for the left ear, one for the right.
 
 | Knob | | |
 | --- | --- | --- |
 | 1 | **CONTRAST** | As a photo's: from soft greys to hard black and white, from gentle to harsh. On SPECTRUM only the brightest harmonics stay. |
-| 2 | **EYES** | Each ear reads a line of its own, further and further apart: wide stereo. |
+| 2 | **WIDTH** | Stereo. The line splits in two, one for each ear, further and further apart in the picture: the two ears hear the same note with a different tone. Best on headphones. |
 | 3 | **DRIFT** | The line trembles, so the sound is never quite still. |
 | 4 | **SUB** | A pure tone an octave below. |
 
@@ -169,6 +169,14 @@ it, shut the eye. It plays on while you go to HOME and change the sound.
 
 NOTES and DENSITY work on a frozen sequence too.
 
+### Keep the sequence, change the sound
+
+1. On SEQ, press **SEL** when you like what you hear: the eye shuts, the sequence stays.
+2. Press **HOME**. Turn **PRESETS** for another picture, or press **SEL** and let the phone make the sound.
+
+Nothing you do on HOME changes the sequence any more. If the sequence still moves with the phone, its eye is open: HOME says
+**THE SEQUENCE FOLLOWS THE PHONE**. Go to SEQ and press SEL. It works the other way round too.
+
 ### SEQ again, and REC
 
 <p align="center"><img src="screenshots/seq-rec.png" width="320" alt="SEQ, second page, recording: your notes as white dots; GATE, SWING, OCTAVE, YOUR NOTES 2"></p>
@@ -199,7 +207,13 @@ your notes and the recorded SCAN. (With the ARP on, REC does not record the keys
 The ten pictures: **HALO**, **TIDE**, **PLANES**, **RIPPLE**, **BARK**, **SIGNALS**, **AWNING**, **FERNS**, **PEN WAVES**,
 **CONFETTI**. Each comes with its own way of being played. Then **USER 1** to **8**.
 
-While the sequence plays, PRESETS changes **only the eye of the page you are on**, so the music goes on. Stopped, it changes both.
+**The page decides what PRESETS changes:**
+
+| Page | What changes |
+| --- | --- |
+| **HOME** (and EDIT, ENV, FX, LFO, ARP) | Only the sound. The sequence stays. |
+| **SEQ** | Only the sequence. The sound stays. |
+| **GLO** | Both. This brings back a whole USER slot, with its KEY, SCALE and TEMPO. |
 
 **SAVE** asks where: turn PRESETS for another slot, press **SAVE again** to save. A USER slot keeps both pictures, the sound,
 the sequence with your own notes, the KEY, the SCALE and the TEMPO. The sound stops for a moment while it is written. SAVE
@@ -214,7 +228,7 @@ Notes in and out over USB and in over TRS; the ARP and the sequence send their n
 | 1 | LFO DEPTH (the mod wheel) |
 | 7 | Volume |
 | 20, 21, 22, 23 | SCAN, ANGLE, FOCUS, AFTERIMAGE |
-| 24, 25, 26, 27 | CONTRAST, EYES, DRIFT, SUB |
+| 24, 25, 26, 27 | CONTRAST, WIDTH, DRIFT, SUB |
 | 28, 29, 30, 31 | ZOOM, REVERB, ECHO, DENSITY |
 | 64 | Sustain pedal |
 

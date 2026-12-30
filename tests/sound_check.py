@@ -17,10 +17,11 @@ phone on its USB (tests/host.c).
   LIDS      shut eyes keep the sound and the sequence whatever the phone sees; each eye by itself; pulling the phone out
             changes nothing
   PLUGGED   with the phone plugged in: keys, chords, the ARP and the sequence start and stop as they should, nothing hangs
+  APART     PRESETS on HOME never touches the sequence, stopped or playing; on SEQ never the sound; on GLO it changes both
   REC       a recorded note comes round every time, and hold SEQ clears it; the recorded SCAN moves the sound
   SAVE      a USER slot brings back the sound and the sequence note for note
   ARP       the held notes, one at a time; LATCH goes on when the keys are let go; off with one press
-  STEREO    EYES: the two ears differ; EYES at 0: they do not
+  STEREO    WIDTH: the two ears differ; WIDTH at 0: they do not
   WORST     everything up: eight notes a step, the ARP, long releases, echo and reverb
 A scenario FAILS when PEAK > 17500 (the soft ceiling sits at 16000), the DC > 300, a sound is silent, or something above
 does not happen. The WAVs: build/host/check/."""
@@ -223,6 +224,16 @@ def main():
           and len(ons(notes, 6500, 11000)) > 10 and rms(seg(x, 14, 15)) < 60,
           f"a key, a chord, the ARP ({len(ons(notes, 4000, 5400))} notes), the sequence ({len(ons(notes, 6500, 11000))}): every note let go, silence at the end")
 
+    lines = [f"1000 cam {a}", f"1500 btn {SEQ}", f"1600 btn {SEL}", f"3000 btn {SEL}", f"3100 btn {PLAY}", f"8200 btn {PLAY}", f"8500 btn {HOME}", f"8600 enc {E_PRE} 4", f"9000 btn {PLAY}",
+             f"11600 enc {E_PRE} 1", f"14500 btn {PLAY}", "18000 keys 0x80", "19000 keys 0", f"19100 btn {SEQ}", f"19200 enc {E_PRE} 9", f"19300 btn {HOME}", "20500 keys 0x80", "21500 keys 0",
+             f"21600 btn {GLO}", f"21700 enc {E_PRE} -5", f"21800 btn {HOME}", "23000 keys 0x80", "24000 keys 0", f"24100 btn {PLAY}"]
+    x, _, notes = run("apart", lines, 28000)
+    p = [ons(notes, t0, t1) for t0, t1 in ((3000, 8200), (8900, 14500), (24000, 28000))]
+    c = [cycle(notes, p[0][0][0]), cycle(notes, p[1][0][0]), cycle(notes, p[1][0][0] + 2400), cycle(notes, p[2][0][0])]
+    same, other = far(seg(x, 18.6, 18.9), seg(x, 21.1, 21.4)), far(seg(x, 18.6, 18.9), seg(x, 23.6, 23.9))
+    check("APART", len(c[0]) > 4 and c[1] == c[0] and c[2] == c[0] and c[3] != c[0] and same < .05 and other > .1,
+          f"HOME's PRESETS stopped and playing: the sequence stays {c[1] == c[0]} {c[2] == c[0]}; SEQ's: the sound moves by {same:.3f}; GLO's changes both ({c[3] != c[0]}, {other:.2f})")
+
     # REC on an empty picture (NOTES at 0): one key on the beat
     base = [f"500 btn {SEQ}", f"600 enc {K1} -8"]
     _, _, notes = run("rec", base + [f"1000 btn {REC}", "1620 keys 0x80", "1900 keys 0", f"3200 btn {REC}", f"9000 btndown {SEQ}", f"10000 btnup {SEQ}"], 14000)
@@ -235,7 +246,7 @@ def main():
 
     lines = [f"1000 cam {a}", f"1500 btn {SEQ}", f"1600 btn {SEL}", f"3000 btn {SEL}", f"3050 btn {HOME}", f"3100 btn {SEL}", "3200 cam off", f"3300 enc {K1} 7",
              "4000 keys 0x80", "5000 keys 0", f"5100 btn {PLAY}", f"10000 btn {PLAY}", f"10500 btn {SAVE}", f"10700 btn {SAVE}",
-             f"11000 enc {E_PRE} -30", "11500 keys 0x80", "12500 keys 0", f"13000 enc {E_PRE} 10", "14000 keys 0x80", "15000 keys 0", f"15100 btn {PLAY}"]
+             f"10900 btn {GLO}", f"11000 enc {E_PRE} -30", f"11100 btn {HOME}", "11500 keys 0x80", "12500 keys 0", f"12900 btn {GLO}", f"13000 enc {E_PRE} 10", f"13100 btn {HOME}", "14000 keys 0x80", "15000 keys 0", f"15100 btn {PLAY}"]
     x, _, notes = run("save", lines, 20000)
     n1, n2 = [n for n in ons(notes, 5090, 10000)], [n for n in ons(notes, 15090, 20000)]
     s1, s2 = cycle(notes, n1[0][0]), cycle(notes, n2[0][0])
@@ -251,7 +262,7 @@ def main():
     left, right, _ = run("stereo", preset(300, 2) + [f"400 btn {FX}", f"450 enc {K2} -50", f"500 btn {HOME}", "1000 keys 0x80", f"1800 btn {EDIT}", f"1900 enc {K2} 30", "4000 keys 0"], 4500)
     d0 = rms([p - q for p, q in zip(seg(left, 1.2, 1.7), seg(right, 1.2, 1.7))])
     d1 = rms([p - q for p, q in zip(seg(left, 3, 3.8), seg(right, 3, 3.8))])
-    check("STEREO", d1 > 3 * d0 and d1 > 300, f"the ears differ by {d0:.0f} with one line, {d1:.0f} with EYES")
+    check("STEREO", d1 > 3 * d0 and d1 > 300, f"the ears differ by {d0:.0f} with one line, {d1:.0f} with WIDTH")
 
     lines = preset(300, 4) + [f"400 btn {ENV}", f"420 enc {K3} 50", f"440 enc {K4} 40", f"460 btn {FX}", f"480 enc {K1} 50", f"500 enc {K2} 50", f"520 enc {K4} 50",
                               f"540 btn {EDIT}", f"560 enc {K1} 50", f"580 enc {K2} 30", f"600 enc {K4} 50", f"620 btn {SEQ}", f"640 enc {K1} 8", f"660 enc {K2} 50",

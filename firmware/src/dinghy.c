@@ -2,7 +2,7 @@
 /* RETINA: an FM-1 firmware on Dinghy. The phone's camera is an eye, and what it sees is the sound and the sequence.
  *
  *   HOME  the sound eye. SCAN (where the line lies), ANGLE, FOCUS (soft .. sharp), AFTERIMAGE (how slowly the sound follows)
- *   EDIT  CONTRAST, EYES (each ear its own line), DRIFT (the line trembles), SUB
+ *   EDIT  CONTRAST, WIDTH (each ear its own line), DRIFT (the line trembles), SUB
  *   ENV   ATTACK, DECAY, SUSTAIN, RELEASE
  *   FX    SPACE, REVERB, ECHO TIME, ECHO
  *   LFO   TARGET, RATE, DEPTH, SHAPE. LFO again: on / off
@@ -365,8 +365,8 @@ static void sequence_eye(void)
 }
 
 /* ---------------------------------------------------------------------------------------------- pictures and slots
- * PRESETS: the built-in pictures, then USER 1..8. A picture comes with the way it is played. While the sequence plays, only
- * the eye of the page you are on changes: the music goes on. */
+ * PRESETS: the built-in pictures, then USER 1..8. A picture comes with the way it is played. The sound's pages change the
+ * sound alone, SEQ the sequence alone, GLO both: a whole USER slot, with its KEY, SCALE and TEMPO. */
 #define USERS NSLOT
 #define SLOT_VER 0x31415452u                    /* "RTA1" */
 typedef struct {
@@ -381,7 +381,7 @@ typedef struct {
 _Static_assert(sizeof(slot_t) <= SLOT_MAX, "a USER slot holds a slot_t");
 static slot_t slot POOL;
 static uint8_t slot_used;                       /* bit u: USER u + 1 holds something */
-static uint8_t preset, shown[2];                /* what PRESETS stands on; the picture each eye shows (its preset, 255: the phone's) */
+static uint8_t preset[2], shown[2];             /* what PRESETS stands on for each eye; the picture it shows (its preset, 255: the phone's) */
 
 static void colours4(const uint8_t *c, uint8_t *o) { for (uint32_t i = 0; i < CW * CH; i++) o[i] = (uint8_t)(col4(c[2u * i]) | col4(c[2u * i + 1u]) << 4); }
 static void colours7(const uint8_t *p, uint8_t *c) { for (uint32_t i = 0; i < CW * CH; i++) { c[2u * i] = col7(p[i] & 15u); c[2u * i + 1u] = col7(p[i] >> 4); } }
@@ -401,7 +401,7 @@ static void preset_load(uint8_t p, uint32_t eyes)   /* eyes: bit E_SOUND, bit E_
 {
     patch_t next;
     uint8_t first = 0, last = NPARAM, user = p >= PICTURES;
-    preset = p;
+    for (uint32_t e = 0; e < 2u; e++) if (eyes >> e & 1u) preset[e] = p;
     if (user) {
         if (!(slot_used >> (p - PICTURES) & 1u)) return;
         if (slot_load(p - PICTURES, &slot, sizeof slot) < 0 || slot.ver != SLOT_VER || !patch_ok(&slot.pat)) { say("COULD NOT READ THAT ONE"); return; }
@@ -466,16 +466,16 @@ static int user_save(uint32_t u)
     colours4(&eye[E_SEQ].c[0][0][0], slot.seq_c);
     int ok = slot_save(u, &slot, sizeof slot) >= 0;
     settings_save(&set, sizeof set);
-    if (ok) { slot_used |= (uint8_t)(1u << u); preset = (uint8_t)(PICTURES + u); if (!eye_open[0]) shown[0] = preset; if (!eye_open[1]) shown[1] = preset; }
+    if (ok) { slot_used |= (uint8_t)(1u << u); for (uint32_t e = 0; e < 2u; e++) { preset[e] = (uint8_t)(PICTURES + u); if (!eye_open[e]) shown[e] = preset[e]; } }
     return ok;
 }
 static void users_look(void)                    /* at power-on: which USER slots hold something */
 {
     for (uint32_t u = 0; u < USERS; u++) if (slot_load(u, &slot, sizeof slot) >= 0 && slot.ver == SLOT_VER) slot_used |= (uint8_t)(1u << u);
 }
-static uint32_t eyes_to_change(uint32_t seq_page) { return clk_run ? 1u << (seq_page ? E_SEQ : E_SOUND) : 3u; }
-static uint8_t on_seq_page;                     /* the page: SEQ (the sequence eye) or any other (the sound eye) */
-static void midi_program(uint32_t p) { preset_load((uint8_t)(p % (PICTURES + USERS)), eyes_to_change(on_seq_page)); }
+static uint8_t on_seq_page, on_glo_page;        /* the page: SEQ (the sequence eye), GLO (both), any other (the sound eye) */
+static uint32_t eyes_to_change(void) { return on_glo_page ? 3u : on_seq_page ? 1u << E_SEQ : 1u << E_SOUND; }
+static void midi_program(uint32_t p) { preset_load((uint8_t)(p % (PICTURES + USERS)), eyes_to_change()); }
 
 /* ---------------------------------------------------------------------------------------------- playing
  * A key or MIDI: its note in the scale and the KEY to the voices, or into the held list the ARP plays from (ARP on). */
@@ -793,7 +793,7 @@ static void fmt_param(char *b, uint8_t id)
     case PR_ANGLE: if (v == 90u) put_str(b, "LEVEL"); else put_str(put_num(b, (int32_t)v - 90, 1), " DEGREES"); return;
     case PR_AFTER: fmt_ms(b, 3804250u / after_k[v % 101u]); return;
     case PR_GLIDE: if (!v) put_str(b, "OFF"); else fmt_ms(b, 11888u / (glide_k[v % 101u] ? glide_k[v % 101u] : 1u)); return;
-    case PR_EYES: if (!v) put_str(b, "ONE LINE"); else fmt(b, v, "%"); return;
+    case PR_EYES: if (!v) put_str(b, "OFF"); else fmt(b, v, "%"); return;
     case PR_CONTRAST: if (!v) put_str(b, "AS IT IS"); else fmt(b, v, "%"); return;
     case PR_DRIFT: case PR_SUB: case PR_ECHO: case PR_SWING: case PR_ARP_TRAVEL: case PR_REVERB:
         if (!v) put_str(b, "OFF"); else fmt(b, v, "%");
@@ -817,7 +817,7 @@ static void fmt_param(char *b, uint8_t id)
 static const char *param_label(uint8_t id)
 {
     static const char *const n[NPARAM] = {
-        "SCAN", "ANGLE", "FOCUS", "AFTERIMAGE", "CONTRAST", "EYES", "DRIFT", "SUB", "ATTACK", "DECAY", "SUSTAIN", "RELEASE",
+        "SCAN", "ANGLE", "FOCUS", "AFTERIMAGE", "CONTRAST", "WIDTH", "DRIFT", "SUB", "ATTACK", "DECAY", "SUSTAIN", "RELEASE",
         "SPACE", "REVERB", "ECHO TIME", "ECHO", "TARGET", "RATE", "DEPTH", "SHAPE", "LFO", "PATTERN", "RATE", "RANGE", "TRAVEL",
         "ARP", "LATCH", "ALGORITHM", "ZOOM", "GLIDE", "NOTES", "DENSITY", "STEPS", "RATE", "GATE", "SWING", "OCTAVE",
     };
@@ -1287,7 +1287,7 @@ static void draw_footer(uint8_t page)
         return;
     }
     switch (page) {
-    case P_HOME: ui_footer(eye_open[E_SOUND] ? "SEL: SHUT THE EYE" : "SEL: OPEN THE EYE", C_OFF); break;
+    case P_HOME: ui_footer(eye_open[E_SEQ] && phone_on ? "THE SEQUENCE FOLLOWS THE PHONE" : eye_open[E_SOUND] ? "SEL: SHUT THE EYE" : "SEL: OPEN THE EYE", C_OFF); break;
     case P_FX: ui_footer("THE ECHO KEEPS THE TEMPO", C_OFF); break;
     case P_EDIT: ui_footer("ALGO: HOW IT READS THE PICTURE", C_OFF); break;
     case P_ENV: ui_footer("EVERY NOTE'S LOUDNESS", C_OFF); break;
@@ -1364,7 +1364,7 @@ static void app_idle(void) { if (idle_ok) midi_poll(1); }
 static void save_first_slot(void)
 {
     save_slot = 0;
-    if (preset >= PICTURES) { save_slot = (uint8_t)(preset - PICTURES); return; }
+    if (preset[E_SOUND] >= PICTURES) { save_slot = (uint8_t)(preset[E_SOUND] - PICTURES); return; }
     for (uint32_t u = 0; u < USERS; u++) if (!(slot_used >> u & 1u)) { save_slot = (uint8_t)u; return; }
 }
 
@@ -1499,6 +1499,7 @@ static void app_main(void)
         if (page != P_SEQ) seq_page2 = 0;
         if (save_ask && now - save_at > 8000u) save_ask = 0;
         on_seq_page = page == P_SEQ;
+        on_glo_page = page == P_GLO;
 
         /* ---- encoders: SELECT the ZOOM; ALGORITHM how the picture is read; PRESETS a picture (SAVE asked: the slot) */
         int32_t e = fm1_enc_take(ENC_SELECT);
@@ -1519,11 +1520,11 @@ static void app_main(void)
         e = fm1_enc_take(ENC_PRESETS);
         if (e && save_ask) { save_slot = (uint8_t)step_clamp(save_slot, e, 0, USERS - 1); save_at = now; }
         else if (e) {
-            uint32_t eyes = eyes_to_change(on_seq_page);
-            uint8_t p = (uint8_t)step_clamp(preset, e, 0, PICTURES + USERS - 1);
+            uint32_t eyes = eyes_to_change();
+            uint8_t was = preset[eyes == 1u << E_SEQ ? E_SEQ : E_SOUND], p = (uint8_t)step_clamp(was, e, 0, PICTURES + USERS - 1);
             message = 0;
-            if (p != preset) preset_load(p, eyes);
-            if (!message) { preset_name(preset, msg); say(msg); }
+            if (p != was) preset_load(p, eyes);
+            if (!message) { preset_name(p, put_str(msg, eyes == 3u ? "BOTH: " : eyes == 1u << E_SEQ ? "SEQ: " : "SOUND: ")); say(msg); }
         }
         int32_t steps[4];
         for (uint32_t k = 0; k < 4; k++) steps[k] = fm1_enc_take(ENC_KNOB1 + k);
@@ -1623,7 +1624,7 @@ static void app_main(void)
             drawn_rows = rs;
         }
         uint32_t fs = (uint32_t)(uintptr_t)message ^ message_at * 31u ^ (uint32_t)page << 3 ^ (uint32_t)eye_open[0] << 9 ^ (uint32_t)eye_open[1] << 10 ^
-                      (uint32_t)glo_page << 14 ^ (uint32_t)seq_page2 << 16 ^ (uint32_t)save_ask << 17 ^ (uint32_t)save_slot << 18 ^ (uint32_t)pat.v[PR_ARP_LATCH] << 22;
+                      (uint32_t)glo_page << 14 ^ (uint32_t)seq_page2 << 16 ^ (uint32_t)save_ask << 17 ^ (uint32_t)save_slot << 18 ^ (uint32_t)pat.v[PR_ARP_LATCH] << 22 ^ phone_on << 23;
         if (fs != drawn_footer) {
             if (message && !save_ask) ui_footer(message, C_INK); else draw_footer(page);
             drawn_footer = fs;

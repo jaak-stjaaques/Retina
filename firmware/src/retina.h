@@ -4,7 +4,7 @@
  *   THE TABLES    one cycle of sound, as the sound eye reads it off its picture (eye.h, the main loop): for each ear five
  *                 versions with 64, 32, 16, 8 and 4 harmonics, so no note ever has more than it can hold. The voices play
  *                 tables that follow them, slowly or fast: AFTERIMAGE
- *   THE VOICES    ten, each reading the left ear's cycle and (EYES up) the right ear's, with an envelope, GLIDE and a sine
+ *   THE VOICES    ten, each reading the left ear's cycle and (WIDTH up) the right ear's, with an envelope, GLIDE and a sine
  *                 an octave below (SUB). The keys, MIDI, the ARP and the sequence all play them
  *   THE ARP       on the clock's ticks while it runs, else on its own grid. Every note moves the line along (TRAVEL)
  *   THE SEQUENCE  what the sequence eye reads off its picture, and the notes you recorded: up to 32 steps, on the clock
@@ -80,7 +80,7 @@ static const char *const lfo_target_names[LFO_TARGETS] = {"SCAN", "ANGLE", "FOCU
 enum { LS_SINE, LS_TRIANGLE, LS_SQUARE, LS_RANDOM, LFO_SHAPES };
 static const char *const lfo_shape_names[LFO_SHAPES] = {"SINE", "TRIANGLE", "SQUARE", "RANDOM"};
 
-static volatile int32_t stereo_now;             /* EYES: the right ear reads its own line */
+static volatile int32_t stereo_now;             /* WIDTH: the right ear reads its own line */
 static volatile int32_t sub_q15;                /* SUB: the sine an octave below */
 static volatile uint32_t after_now = 60000;     /* AFTERIMAGE (after_k) */
 static volatile int32_t glide_now = 32768;      /* GLIDE (glide_k) */

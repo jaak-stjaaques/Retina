@@ -10,7 +10,7 @@
 </p>
 
 > [!WARNING]
-> Not yet tested on a real FM-1. Use at your own risk.
+> Tested on a real FM-1, but use at your own risk.
 
 RETINA gives the **M‑VAVE FM‑1** an eye: **your phone's camera**. What it sees is the sound, and it is the sequence.
 
@@ -20,7 +20,7 @@ RETINA gives the **M‑VAVE FM‑1** an eye: **your phone's camera**. What it se
 - **The sequence eye**: the whole picture as 2 to 32 steps, left to right in time, higher is higher, up to eight notes a
   step, always in the scale. Point it at your room. **REC** adds your own notes on top.
 - **Two eyelids** (SEL): shut, an eye keeps what it saw. Freeze the sequence and change the sound while it plays, or the
-  other way round; shut both and unplug the phone.
+  other way round; shut both and unplug the phone. What you do on HOME never touches the sequence.
 - **Ten built-in pictures** play without a phone; eight USER slots keep your own, with the sound and the sequence.
 - ENV, LFO (it can sweep the line), ARP with LATCH and TRAVEL (every note moves the line), reverb, tempo echo, 49 scales.
 - **Dinghy inside**: MIDI clock sync, MIDI in and out, USB audio, FM‑1 Mirror, the backup page.
@@ -31,7 +31,7 @@ cannot do it: no browser there can talk to a USB instrument. The pictures go to 
 
 [Read the operator manual](docs/OPERATOR-MANUAL.md) · [Credits and licenses](LICENSING.md) · [Changelog](CHANGELOG.md)
 
-**Version 0.0.3** builds as `retina_0.0.3.fwsc` (on the `build` branch; a tagged release: `retina-0.0.3.fwsc`).
+**Version 0.0.4** builds as `retina_0.0.4.fwsc` (on the `build` branch; a tagged release: `retina-0.0.4.fwsc`).
 
 ## Build
 

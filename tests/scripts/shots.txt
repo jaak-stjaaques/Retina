@@ -15,12 +15,13 @@
 3950 keys 0
 # SEQ: the dots
 4000 btn 11
-4100 enc 6 1
+4100 enc 6 9
 4200 btn 12
 5550 shot
 5600 btn 12
 # the phone: two eyes on it
 5700 btn 8
+5710 enc 6 -8
 5800 cam build/host/halo.eye
 7000 shot
 7100 btn 11
