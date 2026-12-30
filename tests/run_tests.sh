@@ -25,6 +25,7 @@ run "SMK-37: velocity, a pad, an outer key, the pitch wheel" env BOARD=smk37 sh 
 run "FM-1 basics: GLOBAL page, click, PLAY, a MIDI clock, bend, sustain, CC 7, all notes off" sh tests/run_host.sh tests/scripts/basics.txt
 run "the sound check: silence at power-on, the tuning, FOCUS, SCAN, no aliasing, every picture, a blank wall, pen lines, known dots read as notes, NOTES, the two eyelids, REC, SAVE, the ARP, the ears, the worst case" python3 tests/sound_check.py
 $CC -Ifirmware/src -o "$OUT/eye_link_test" tests/eye_link_test.c
+run "no variable name used twice across the files (names_test.py)" python3 tests/names_test.py
 run "the phone: pictures over SysEx, whole or not at all (eye_link.h)" "$OUT/eye_link_test"
 run "MIDI clock sync: locked to a master for 5 minutes, no drift (kit_clock.h)" python3 tests/clock_sync_test.py
 $CC -Ifirmware/hal -Ifirmware/src -o "$OUT/backup_test" tests/backup_test.c

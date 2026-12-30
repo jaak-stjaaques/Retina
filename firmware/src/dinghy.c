@@ -568,9 +568,9 @@ static void midi_cc(uint32_t n, uint32_t v)
 }
 static void midi_out_queue(void)                /* what the ARP and the sequence played */
 {
-    while (mo_r != mo_w) {
-        uint8_t on = mo_q[mo_r % NMO][0], n = mo_q[mo_r % NMO][1];
-        mo_r++;
+    while (played_r != played_w) {
+        uint8_t on = played_q[played_r % NPLAYED][0], n = played_q[played_r % NPLAYED][1];
+        played_r++;
         midi_send((on ? 0x90u : 0x80u) | midi_out_ch(), n, on ? 100u : 0u);
     }
 }

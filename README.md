@@ -31,7 +31,7 @@ cannot do it: no browser there can talk to a USB instrument. The pictures go to 
 
 [Read the operator manual](docs/OPERATOR-MANUAL.md) · [Credits and licenses](LICENSING.md) · [Changelog](CHANGELOG.md)
 
-**Version 0.0.2** builds as `retina_0.0.2.fwsc` (on the `build` branch; a tagged release: `retina-0.0.2.fwsc`).
+**Version 0.0.3** builds as `retina_0.0.3.fwsc` (on the `build` branch; a tagged release: `retina-0.0.3.fwsc`).
 
 ## Build
 

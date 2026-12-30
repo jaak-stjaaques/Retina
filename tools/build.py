@@ -63,7 +63,7 @@ SCREEN_NAME = "RETINA"              # the update loader's screen (FM-1, ldr_scre
 SCREEN_COLOUR = 0xFD6E              # the eye's amber, #FFAE70
 FM1_PRODUCT = "FM-1_518406"         # RETINA keeps this identity across releases
 PRODUCT = FM1_PRODUCT
-VERSION = "0.0.2"                   # APP_VER (a release build: --release X.Y)
+VERSION = "0.0.3"                   # APP_VER (a release build: --release X.Y)
 # RETINA's versions count up in the last place: 0.0.1, 0.0.2 ... The `build` branch keeps retina_VERSION.fwsc.
 
 

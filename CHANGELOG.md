@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.3
+
+- **Fixed: with a phone (or a computer) plugged in, the first key hung the FM-1, which then restarted.** Two queues, RETINA's
+  notes for MIDI out and the USB's own, shared their counters by accident. The tests now catch it.
+
 ## 0.0.2
 
 - Four new built-in pictures, all abstract: **HALO**, **PLANES**, **RIPPLE** and **SIGNALS** (instead of IRIS, TOY BRICKS,

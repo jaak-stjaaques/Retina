@@ -192,7 +192,17 @@ static int midi_get(uint8_t *st, uint8_t *d1, uint8_t *d2)
     mq_r++;
     return src;
 }
-static void midi_send(uint32_t st, uint32_t d1, uint32_t d2) { printf("%6u ms  MIDI out %02X %u %u\n", fm1_ms, st, d1, d2); }
+/* MIDI out as usb.c has it: the same ring under the same names (this is one program in one piece: a name used twice is one
+ * variable, and 0.0.2 hung on the first key with a phone plugged in for just that), emptied a packet's worth a millisecond */
+#define MQ 64u
+static uint32_t midi_out_q[MQ];
+static volatile uint32_t mi_w, mi_r, mo_w, mo_r, so_w, so_r;
+static void midi_send(uint32_t st, uint32_t d1, uint32_t d2)
+{
+    printf("%6u ms  MIDI out %02X %u %u\n", fm1_ms, st, d1, d2);
+    if (usb.config && mo_w - mo_r < MQ) midi_out_q[mo_w++ % MQ] = st | d1 << 8 | d2 << 16;
+}
+static void midi_wire_ms(void) { uint32_t n = 16; while (n-- && mo_r != mo_w) mo_r++; (void)mi_w; (void)mi_r; (void)so_w; (void)so_r; }
 
 static void app_audio(int32_t *out, uint32_t n);
 static void app_main(void);
@@ -403,6 +413,7 @@ static void platform_poll(void)                 /* one call = one millisecond */
         step++;
     }
     cam_ms();
+    midi_wire_ms();
     owed += FS;                                 /* the frames this millisecond is worth, in blocks as the ISR renders */
     while (owed >= 1000u * HALF_FRAMES) {
         uint32_t i;

@@ -103,15 +103,15 @@ static int32_t tab_cur[2][TSETS][TL] POOL;      /* (x 256: slow afterimages move
 static int16_t tab[2][TSETS][TL + 1u] POOL;
 
 /* the notes the ARP and the sequence play, for MIDI out (the interrupt cannot send: the main loop does) */
-#define NMO 64u
-static uint8_t mo_q[NMO][2];
-static volatile uint32_t mo_w, mo_r;
-static void mo_put(uint32_t on, int32_t pitch)
+#define NPLAYED 64u
+static uint8_t played_q[NPLAYED][2];
+static volatile uint32_t played_w, played_r;
+static void played_put(uint32_t on, int32_t pitch)
 {
-    if (mo_w - mo_r >= NMO) return;
-    mo_q[mo_w % NMO][0] = (uint8_t)on;
-    mo_q[mo_w % NMO][1] = (uint8_t)clampi((pitch + 128) >> 8, 0, 127);
-    mo_w++;
+    if (played_w - played_r >= NPLAYED) return;
+    played_q[played_w % NPLAYED][0] = (uint8_t)on;
+    played_q[played_w % NPLAYED][1] = (uint8_t)clampi((pitch + 128) >> 8, 0, 127);
+    played_w++;
 }
 
 /* ======================================================================================= the notes (queue) */
@@ -189,7 +189,7 @@ static void arp_quiet(void)
 {
     if (!arp_note_on) return;
     voice_off(arp_sounding);
-    mo_put(0, arp_pitch);
+    played_put(0, arp_pitch);
     arp_note_on = 0;
 }
 static void arp_fire(void)
@@ -214,7 +214,7 @@ static void arp_fire(void)
     int32_t pitch = held_pub.pitch[k] + (int32_t)(i / n) * 3072;
     arp_sounding = (uint16_t)(ARP_ID | (arp_pos & 0xFFu));
     voice_on(arp_sounding, pitch);
-    mo_put(1, pitch);
+    played_put(1, pitch);
     arp_pitch = pitch;
     arp_fires++;
     arp_note_on = 1;
@@ -283,7 +283,7 @@ static uint32_t seq_step_frames(void) { uint32_t bpm = fx_bpm ? fx_bpm : 120u; r
 static void seq_quiet(uint32_t i)
 {
     voice_off(seq_live[i].id);
-    mo_put(0, seq_live[i].pitch);
+    played_put(0, seq_live[i].pitch);
     seq_live[i].left = 0;
 }
 static void seq_fire(uint32_t s, uint32_t frames)
@@ -303,7 +303,7 @@ static void seq_fire(uint32_t s, uint32_t frames)
         seq_live[slot].pitch = q->pitch;
         seq_live[slot].left = frames * (len - 1u) + (frames * seq_gate_q8 >> 8) + 1u;
         voice_on(seq_live[slot].id, q->pitch);
-        mo_put(1, q->pitch);
+        played_put(1, q->pitch);
     }
 }
 static void seq_block(uint32_t n)

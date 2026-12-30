@@ -16,6 +16,7 @@ phone on its USB (tests/host.c).
   NOTES     never more notes a step than NOTES allows
   LIDS      shut eyes keep the sound and the sequence whatever the phone sees; each eye by itself; pulling the phone out
             changes nothing
+  PLUGGED   with the phone plugged in: keys, chords, the ARP and the sequence start and stop as they should, nothing hangs
   REC       a recorded note comes round every time, and hold SEQ clears it; the recorded SCAN moves the sound
   SAVE      a USER slot brings back the sound and the sequence note for note
   ARP       the held notes, one at a time; LATCH goes on when the keys are let go; off with one press
@@ -60,7 +61,7 @@ def run(name, lines, end):
     """-> left, right, the notes sent ([ms, on, note])"""
     script = OUT / f"{name}.txt"
     script.write_text("\n".join(lines + [f"{end} end"]) + "\n")
-    p = subprocess.run([str(BIN), str(OUT / name), str(script)], cwd=ROOT, check=True, capture_output=True, text=True)
+    p = subprocess.run([str(BIN), str(OUT / name), str(script)], cwd=ROOT, check=True, capture_output=True, text=True, timeout=120)
     with wave.open(str(OUT / f"{name}.wav")) as w:
         a = array.array("h", w.readframes(w.getnframes()))
     notes = [(int(t), s == "90", int(n)) for t, s, n in re.findall(r"(\d+) ms  MIDI out (90|80) (\d+)", p.stdout)]
@@ -210,6 +211,17 @@ def main():
     kept, moved = far(seg(x, 3.5, 3.8), seg(x, 8.5, 8.8)), far(seg(y, 3.5, 3.8), seg(y, 8.5, 8.8))
     check("LIDS sequence", len(c[0]) > 4 and all(k == c[0] for k in c), f"{len(c[0])} notes, the same after the picture changed and the phone left: {[k == c[0] for k in c]}")
     check("LIDS sound", kept < .05 and moved > .3, f"shut: the harmonics moved by {kept:.3f}; open: {moved:.2f}")
+
+    lines = [f"1000 cam {a}", "2000 keys 0x80", "2400 keys 0", f"2800 keys {C4 | DS4 | G4:#x}", "3200 keys 0", f"4000 btn {ARP}", f"4100 btn {ARP}",
+             f"4200 keys {C4 | G4:#x}", "5200 keys 0", f"5400 btn {ARP}", f"6000 btn {SEQ}", f"6100 btn {SEL}", f"6500 btn {PLAY}", f"11000 btn {PLAY}"]
+    x, _, notes = run("plugged", lines, 15000)
+    down = {}
+    for _, on, n in notes:
+        down[n] = down.get(n, 0) + (1 if on else -1)
+    first = [(on, n) for t, on, n in notes if t < 3900]
+    check("PLUGGED", first == [(True, 60), (False, 60)] + [(True, n) for n in (60, 63, 67)] + [(False, n) for n in (60, 63, 67)] and not any(down.values())
+          and len(ons(notes, 6500, 11000)) > 10 and rms(seg(x, 14, 15)) < 60,
+          f"a key, a chord, the ARP ({len(ons(notes, 4000, 5400))} notes), the sequence ({len(ons(notes, 6500, 11000))}): every note let go, silence at the end")
 
     # REC on an empty picture (NOTES at 0): one key on the beat
     base = [f"500 btn {SEQ}", f"600 enc {K1} -8"]
