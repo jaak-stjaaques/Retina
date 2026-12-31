@@ -1,0 +1,75 @@
+# the screens for the manual and the card (tools/make_card.py). The phone sees the glowing ovals of HALO: tests/eye.py's
+# pictures, made by tools/make_card.py --pictures
+900 shot
+# HOME, built-in
+2000 keys 0x80
+2010 enc 6 2
+2500 shot
+2600 keys 0
+# SPECTRUM and DRAWN
+2700 enc 6 3
+2800 keys 0x80
+3300 shot
+3400 enc 6 3
+3900 shot
+3950 keys 0
+# SEQ: the dots
+4000 btn 11
+4100 enc 6 9
+4200 btn 12
+5550 shot
+5600 btn 12
+# the phone: two eyes on it
+5700 btn 8
+5710 enc 6 -8
+5800 cam build/host/halo.eye
+7000 shot
+7100 btn 11
+7200 btn 3
+7300 btn 12
+8450 shot
+8500 btn 11
+8600 btn 13
+8900 keys 0x4000
+9100 keys 0
+9500 keys 0x400
+9800 keys 0
+10300 shot
+10400 btn 13
+10450 btn 12
+# the other pages
+11000 btn 6
+11010 enc 3 15
+11020 enc 5 10
+11100 keys 0x80
+12700 shot
+12710 keys 0
+12800 btn 4
+12810 enc 2 8
+12820 enc 5 12
+14400 shot
+14500 btn 2
+14510 enc 5 24
+16100 shot
+16200 btn 5
+16210 btn 5
+17900 shot
+17910 btn 5
+18000 btn 10
+18010 btn 10
+18020 enc 4 1
+18030 enc 5 12
+18100 keys 0x4490
+19800 shot
+19810 keys 0
+19820 btn 10
+19900 btn 7
+21500 shot
+21600 btn 7
+23200 shot
+23300 btn 7
+24000 shot
+24100 btn 8
+24200 btn 9
+24500 shot
+24600 end

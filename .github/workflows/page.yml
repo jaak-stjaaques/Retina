@@ -1,0 +1,23 @@
+# The camera page (docs/index.html) -> the branch gh-pages, which GitHub Pages serves at jaak-stjaaques.github.io/Retina
+# (Settings, Pages: branch gh-pages, folder / (root)).
+name: The camera page
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/index.html', 'docs/*.svg']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir page && cp docs/index.html docs/logo.svg docs/eye.svg docs/IBMPlexMono-Medium.ttf docs/IBMPlexMono-OFL.txt docs/.nojekyll page/
+          cd page && git init -q -b gh-pages && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "the camera page of $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
